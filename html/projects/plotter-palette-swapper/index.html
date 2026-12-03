@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Palette Swapper</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 24px 16px;
+            background-color: #0e1015;
+            color: #e6e8ef;
+            font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.5;
+        }
+
+        .app {
+            max-width: 880px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .card {
+            background-color: #161922;
+            border: 1px solid #262b38;
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+
+        .subtitle {
+            margin: 0;
+            font-size: 13px;
+            color: #8f96a8;
+        }
+
+        .palette-strip {
+            display: grid;
+            grid-template-columns: repeat(10, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .swatch {
+            height: 36px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-weight: 600;
+            user-select: none;
+        }
+
+        .step-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #262b38;
+        }
+
+        .step-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .step-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 22px;
+            border-radius: 4px;
+            background-color: #222736;
+            border: 1px solid #32394d;
+            font-size: 12px;
+            font-weight: 600;
+            color: #b8bfd1;
+        }
+
+        .step-title {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e6e8ef;
+        }
+
+        .step-meta {
+            font-size: 12px;
+            color: #8f96a8;
+        }
+
+        .step-body {
+            display: grid;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .step-controls {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .step-desc {
+            margin: 0;
+            font-size: 13px;
+            color: #9ba3b8;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .drop-zone {
+            width: 100%;
+            min-height: 140px;
+            border: 1px dashed #3a4257;
+            border-radius: 6px;
+            background-color: #11141c;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 16px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.15s, background-color 0.15s;
+        }
+
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: #5d49d8;
+            background-color: #181c29;
+        }
+
+        .drop-zone-main {
+            font-size: 13px;
+            font-weight: 500;
+            color: #e6e8ef;
+        }
+
+        .drop-zone-sub {
+            font-size: 12px;
+            color: #8f96a8;
+        }
+
+        .hidden-input {
+            display: none;
+        }
+
+        button {
+            background-color: #222736;
+            color: #e6e8ef;
+            border: 1px solid #32394d;
+            border-radius: 6px;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #2b3144;
+            border-color: #434c66;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background-color: #5d49d8;
+            border-color: #5d49d8;
+            color: #ffffff;
+        }
+
+        button.primary:hover:not(:disabled) {
+            background-color: #4d39c8;
+            border-color: #4d39c8;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        label.check {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #c5cbd9;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        input[type="checkbox"] {
+            accent-color: #5d49d8;
+            width: 15px;
+            height: 15px;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        .preview-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .preview-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #8f96a8;
+        }
+
+        .inspect-btn {
+            background-color: transparent;
+            border: 1px solid #2b3144;
+            color: #9ba3b8;
+            padding: 2px 8px;
+            font-size: 11px;
+            border-radius: 4px;
+        }
+
+        .inspect-btn:hover:not(:disabled) {
+            background-color: #1c2130;
+            color: #e6e8ef;
+        }
+
+        .canvas-box {
+            width: 100%;
+            height: 400px;
+            background-color: #0b0d12;
+            border: 1px solid #262b38;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .canvas-box.empty {
+            cursor: default;
+        }
+
+        .canvas-box canvas {
+            max-width: 100%;
+            max-height: 100%;
+            image-rendering: pixelated;
+        }
+
+        .log-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: #8f96a8;
+            margin-bottom: 8px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 130px;
+            background-color: #0b0d12;
+            color: #b8bfd1;
+            border: 1px solid #262b38;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 12px;
+            resize: vertical;
+        }
+
+        /* Full-Size Modal Viewer */
+        .modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(7, 8, 12, 0.92);
+            z-index: 100;
+            padding: 20px;
+            overflow: auto;
+        }
+
+        .modal.open {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        .modal-bar {
+            width: 100%;
+            max-width: 1200px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 10px 14px;
+            background-color: #161922;
+            border: 1px solid #262b38;
+            border-radius: 6px;
+            margin-bottom: 14px;
+            position: sticky;
+            top: 0;
+            z-index: 101;
+        }
+
+        .modal-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: #e6e8ef;
+        }
+
+        .modal-stage {
+            max-width: 100%;
+            background-color: #0b0d12;
+            border: 1px solid #262b38;
+            border-radius: 6px;
+            padding: 12px;
+            overflow: auto;
+        }
+
+        .modal-stage img {
+            display: block;
+            max-width: none;
+            height: auto;
+            image-rendering: pixelated;
+        }
+
+        @media (max-width: 680px) {
+            .step-body {
+                grid-template-columns: 1fr;
+            }
+
+            .palette-strip {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="app">
+        <!-- Header & Target Palette -->
+        <section class="card">
+            <header class="header">
+                <h1 class="title">Palette Swapper</h1>
+                <p class="subtitle">10-color target palette & step-by-step remapping pipeline</p>
+            </header>
+            <div class="palette-strip" id="paletteStrip" aria-label="Target palette"></div>
+        </section>
+
+        <!-- Row 1: Drop / Upload Image -->
+        <section class="card">
+            <div class="step-head">
+                <div class="step-title-group">
+                    <span class="step-badge">1</span>
+                    <h2 class="step-title">Source Image</h2>
+                </div>
+                <span class="step-meta" id="sourceStatus">No image loaded</span>
+            </div>
+
+            <div class="step-body">
+                <div class="step-controls">
+                    <div class="drop-zone" id="dropZone" tabindex="0" role="button"
+                        aria-label="Drop image here or click to upload">
+                        <span class="drop-zone-main">Drop an image here, or click to browse</span>
+                        <span class="drop-zone-sub">PNG, JPG, GIF, WebP supported</span>
+                    </div>
+                    <input type="file" id="imageInput" class="hidden-input" accept="image/*">
+                </div>
+
+                <div class="preview-wrapper">
+                    <div class="preview-bar">
+                        <span>Uploaded Preview</span>
+                        <button class="inspect-btn" id="inspectSourceBtn" disabled>Full Size</button>
+                    </div>
+                    <div class="canvas-box empty" id="sourceBox">
+                        <canvas id="sourceCanvas" width="1" height="1"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Row 2: Quantize Image -->
+        <section class="card">
+            <div class="step-head">
+                <div class="step-title-group">
+                    <span class="step-badge">2</span>
+                    <h2 class="step-title">Quantize Image (≤10 Colors)</h2>
+                </div>
+                <span class="step-meta" id="quantStatus">Waiting for source image</span>
+            </div>
+
+            <div class="step-body">
+                <div class="step-controls">
+                    <p class="step-desc">
+                        Reduces images with more than 10 unique colors down to 10 representative colors using weighted
+                        Median Cut clustering. Images with ≤10 colors pass through unchanged.
+                    </p>
+                    <div class="btn-row">
+                        <button id="quantizeBtn" class="primary" disabled>Quantize Image</button>
+                    </div>
+                </div>
+
+                <div class="preview-wrapper">
+                    <div class="preview-bar">
+                        <span>Quantized Output</span>
+                        <button class="inspect-btn" id="inspectQuantBtn" disabled>Full Size</button>
+                    </div>
+                    <div class="canvas-box empty" id="quantizedBox">
+                        <canvas id="quantizedCanvas" width="1" height="1"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Row 3: Swap Quantized Image into Palette -->
+        <section class="card">
+            <div class="step-head">
+                <div class="step-title-group">
+                    <span class="step-badge">3</span>
+                    <h2 class="step-title">Swap into Target Palette</h2>
+                </div>
+                <span class="step-meta" id="swapStatus">Waiting for quantized image</span>
+            </div>
+
+            <div class="step-body">
+                <div class="step-controls">
+                    <p class="step-desc">
+                        Maps each quantized color 1-to-1 to the closest available color in the 10-color palette using
+                        squared Euclidean distance.
+                    </p>
+                    <div class="btn-row">
+                        <button id="swapBtn" class="primary" disabled>Swap Palette</button>
+                        <a id="downloadSwappedLink" download="swapped.png">
+                            <button id="downloadSwappedBtn" disabled>Download</button>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="preview-wrapper">
+                    <div class="preview-bar">
+                        <span>Swapped Output</span>
+                        <button class="inspect-btn" id="inspectSwappedBtn" disabled>Full Size</button>
+                    </div>
+                    <div class="canvas-box empty" id="swappedBox">
+                        <canvas id="swappedCanvas" width="1" height="1"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Row 4: Reroll Palette Swap -->
+        <section class="card">
+            <div class="step-head">
+                <div class="step-title-group">
+                    <span class="step-badge">4</span>
+                    <h2 class="step-title">Reroll Palette Mapping</h2>
+                </div>
+                <span class="step-meta" id="rerollStatus">Waiting for swapped image</span>
+            </div>
+
+            <div class="step-body">
+                <div class="step-controls">
+                    <p class="step-desc">
+                        Shuffles the palette assignment on the quantized image without re-running quantization. When
+                        locking #F1EEEE, any pixel that mapped to #F1EEEE in the swapped photo stays #F1EEEE.
+                    </p>
+                    <label class="check">
+                        <input type="checkbox" id="lockCardstockCheckbox" checked>
+                        <span>Keep #F1EEEE (white/cardstock) the same as swapped photo</span>
+                    </label>
+                    <div class="btn-row">
+                        <button id="rerollBtn" class="primary" disabled>Reroll Palette</button>
+                        <a id="downloadRerollLink" download="rerolled.png">
+                            <button id="downloadRerollBtn" disabled>Download</button>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="preview-wrapper">
+                    <div class="preview-bar">
+                        <span>Rerolled Output</span>
+                        <button class="inspect-btn" id="inspectRerollBtn" disabled>Full Size</button>
+                    </div>
+                    <div class="canvas-box empty" id="rerollBox">
+                        <canvas id="rerollCanvas" width="1" height="1"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Console Log -->
+        <section class="card">
+            <label class="log-label" for="logOutput">Log</label>
+            <textarea id="logOutput" readonly></textarea>
+        </section>
+    </main>
+
+    <!-- Full-Size Modal Viewer -->
+    <div class="modal" id="fullSizeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="modal-bar">
+            <span class="modal-title" id="modalTitle">Full Size Preview</span>
+            <button id="closeModalBtn">Close (Esc)</button>
+        </div>
+        <div class="modal-stage">
+            <img id="modalImage" alt="Full size image preview">
+        </div>
+    </div>
+
+    <script>
+        const colors = {
+            black: "#050407",
+            purple: "#5D49D8",
+            blue: "#06179C",
+            cyan: "#10ACDD",
+            green: "#8AC222",
+            pink: "#EB29AF",
+            red: "#F00933",
+            orange: "#F5A773",
+            yellow: "#F7D131",
+            cardstock: "#F1EEEE"
+        };
+
+        const LOCKED_HEX = "#F1EEEE";
+        const MAX_PREVIEW_W = 400;
+        const MAX_PREVIEW_H = 400;
+
+        // Elements
+        const paletteStrip = document.getElementById("paletteStrip");
+        const dropZone = document.getElementById("dropZone");
+        const imageInput = document.getElementById("imageInput");
+        const logOutput = document.getElementById("logOutput");
+
+        const sourceStatus = document.getElementById("sourceStatus");
+        const quantStatus = document.getElementById("quantStatus");
+        const swapStatus = document.getElementById("swapStatus");
+        const rerollStatus = document.getElementById("rerollStatus");
+
+        const quantizeBtn = document.getElementById("quantizeBtn");
+        const swapBtn = document.getElementById("swapBtn");
+        const rerollBtn = document.getElementById("rerollBtn");
+        const lockCardstockCheckbox = document.getElementById("lockCardstockCheckbox");
+
+        const downloadSwappedLink = document.getElementById("downloadSwappedLink");
+        const downloadSwappedBtn = document.getElementById("downloadSwappedBtn");
+        const downloadRerollLink = document.getElementById("downloadRerollLink");
+        const downloadRerollBtn = document.getElementById("downloadRerollBtn");
+
+        const sourceCanvas = document.getElementById("sourceCanvas");
+        const quantizedCanvas = document.getElementById("quantizedCanvas");
+        const swappedCanvas = document.getElementById("swappedCanvas");
+        const rerollCanvas = document.getElementById("rerollCanvas");
+
+        const sourceBox = document.getElementById("sourceBox");
+        const quantizedBox = document.getElementById("quantizedBox");
+        const swappedBox = document.getElementById("swappedBox");
+        const rerollBox = document.getElementById("rerollBox");
+
+        const inspectSourceBtn = document.getElementById("inspectSourceBtn");
+        const inspectQuantBtn = document.getElementById("inspectQuantBtn");
+        const inspectSwappedBtn = document.getElementById("inspectSwappedBtn");
+        const inspectRerollBtn = document.getElementById("inspectRerollBtn");
+
+        const fullSizeModal = document.getElementById("fullSizeModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalImage = document.getElementById("modalImage");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+
+        // Full-resolution offscreen buffers
+        const fullSourceCanvas = document.createElement("canvas");
+        const fullQuantCanvas = document.createElement("canvas");
+        const fullSwappedCanvas = document.createElement("canvas");
+        const fullRerollCanvas = document.createElement("canvas");
+
+        let hasSource = false;
+        let cachedQuantizedState = null;
+        // Stores the swapped RGB color assigned to each quantized uniquePixel index
+        let swappedAssignedPalette = null;
+        let hasSwapped = false;
+        let hasRerolled = false;
+
+        function log(msg) {
+            logOutput.value += msg + "\n";
+            logOutput.scrollTop = logOutput.scrollHeight;
+        }
+
+        function getPreviewDimensions(w, h) {
+            if (w <= MAX_PREVIEW_W && h <= MAX_PREVIEW_H) {
+                return { dw: w, dh: h };
+            }
+            const scale = Math.min(MAX_PREVIEW_W / w, MAX_PREVIEW_H / h);
+            return {
+                dw: Math.max(1, Math.round(w * scale)),
+                dh: Math.max(1, Math.round(h * scale))
+            };
+        }
+
+        function renderPreview(fullCanvas, previewCanvas, boxEl) {
+            const { dw, dh } = getPreviewDimensions(fullCanvas.width, fullCanvas.height);
+            previewCanvas.width = dw;
+            previewCanvas.height = dh;
+            const ctx = previewCanvas.getContext("2d");
+            ctx.imageSmoothingEnabled = false;
+            ctx.clearRect(0, 0, dw, dh);
+            ctx.drawImage(fullCanvas, 0, 0, dw, dh);
+            boxEl.classList.remove("empty");
+        }
+
+        function resetPreview(previewCanvas, boxEl) {
+            previewCanvas.width = 1;
+            previewCanvas.height = 1;
+            previewCanvas.getContext("2d").clearRect(0, 0, 1, 1);
+            boxEl.classList.add("empty");
+        }
+
+        function openFullSizeModal(label, fullCanvas) {
+            if (!fullCanvas.width || !fullCanvas.height) return;
+            modalTitle.textContent = `${label} — ${fullCanvas.width} × ${fullCanvas.height}px`;
+            modalImage.src = fullCanvas.toDataURL("image/png");
+            fullSizeModal.classList.add("open");
+        }
+
+        function closeFullSizeModal() {
+            fullSizeModal.classList.remove("open");
+            modalImage.removeAttribute("src");
+        }
+
+        // Modal triggers
+        inspectSourceBtn.addEventListener("click", () => hasSource && openFullSizeModal("Source Image", fullSourceCanvas));
+        sourceBox.addEventListener("click", () => hasSource && openFullSizeModal("Source Image", fullSourceCanvas));
+
+        inspectQuantBtn.addEventListener("click", () => cachedQuantizedState && openFullSizeModal("Quantized Image (≤10 Colors)", fullQuantCanvas));
+        quantizedBox.addEventListener("click", () => cachedQuantizedState && openFullSizeModal("Quantized Image (≤10 Colors)", fullQuantCanvas));
+
+        inspectSwappedBtn.addEventListener("click", () => hasSwapped && openFullSizeModal("Swapped Output", fullSwappedCanvas));
+        swappedBox.addEventListener("click", () => hasSwapped && openFullSizeModal("Swapped Output", fullSwappedCanvas));
+
+        inspectRerollBtn.addEventListener("click", () => hasRerolled && openFullSizeModal("Rerolled Output", fullRerollCanvas));
+        rerollBox.addEventListener("click", () => hasRerolled && openFullSizeModal("Rerolled Output", fullRerollCanvas));
+
+        closeModalBtn.addEventListener("click", closeFullSizeModal);
+        fullSizeModal.addEventListener("click", (e) => {
+            if (e.target === fullSizeModal) closeFullSizeModal();
+        });
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && fullSizeModal.classList.contains("open")) {
+                closeFullSizeModal();
+            }
+        });
+
+        // Build palette swatches
+        const paletteRgb = [];
+        for (const [name, hexVal] of Object.entries(colors)) {
+            const r = parseInt(hexVal.slice(1, 3), 16);
+            const g = parseInt(hexVal.slice(3, 5), 16);
+            const b = parseInt(hexVal.slice(5, 7), 16);
+            paletteRgb.push([r, g, b]);
+
+            const swatch = document.createElement("div");
+            swatch.className = "swatch";
+            swatch.style.backgroundColor = hexVal;
+            swatch.style.color = (r * 0.299 + g * 0.587 + b * 0.114) > 150 ? "#050407" : "#F1EEEE";
+            swatch.title = `${name}: ${hexVal}`;
+            swatch.textContent = hexVal;
+            paletteStrip.appendChild(swatch);
+        }
+
+        const lockedRgb = [
+            parseInt(LOCKED_HEX.slice(1, 3), 16),
+            parseInt(LOCKED_HEX.slice(3, 5), 16),
+            parseInt(LOCKED_HEX.slice(5, 7), 16)
+        ];
+
+        function rgbToHex(r, g, b) {
+            return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+        }
+
+        function shuffleArray(arr) {
+            const copy = arr.slice();
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                const tmp = copy[i];
+                copy[i] = copy[j];
+                copy[j] = tmp;
+            }
+            return copy;
+        }
+
+        function extractUniqueColors(data, totalPixels) {
+            const uniqueMap = new Map();
+            const uniquePixels = [];
+            const inverseIndices = new Int32Array(totalPixels);
+
+            for (let i = 0; i < totalPixels; i++) {
+                const offset = i * 4;
+                const r = data[offset];
+                const g = data[offset + 1];
+                const b = data[offset + 2];
+                const key = (r << 16) | (g << 8) | b;
+
+                let idx = uniqueMap.get(key);
+                if (idx === undefined) {
+                    idx = uniquePixels.length;
+                    uniqueMap.set(key, idx);
+                    uniquePixels.push([r, g, b]);
+                }
+                inverseIndices[i] = idx;
+            }
+
+            return { uniquePixels, inverseIndices };
+        }
+
+        function medianCutQuantize(data, totalPixels, k) {
+            const colorCounts = new Map();
+            for (let i = 0; i < totalPixels; i++) {
+                const offset = i * 4;
+                const key = (data[offset] << 16) | (data[offset + 1] << 8) | data[offset + 2];
+                colorCounts.set(key, (colorCounts.get(key) || 0) + 1);
+            }
+
+            const initialBucket = [];
+            for (const [key, count] of colorCounts.entries()) {
+                initialBucket.push({
+                    r: (key >> 16) & 255,
+                    g: (key >> 8) & 255,
+                    b: key & 255,
+                    count
+                });
+            }
+
+            function getChannelRange(bucket) {
+                let minR = 255, maxR = 0, minG = 255, maxG = 0, minB = 255, maxB = 0;
+                for (let i = 0; i < bucket.length; i++) {
+                    const c = bucket[i];
+                    if (c.r < minR) minR = c.r;
+                    if (c.r > maxR) maxR = c.r;
+                    if (c.g < minG) minG = c.g;
+                    if (c.g > maxG) maxG = c.g;
+                    if (c.b < minB) minB = c.b;
+                    if (c.b > maxB) maxB = c.b;
+                }
+                const rRange = maxR - minR;
+                const gRange = maxG - minG;
+                const bRange = maxB - minB;
+                const maxRange = Math.max(rRange, gRange, bRange);
+                const channel = maxRange === rRange ? "r" : (maxRange === gRange ? "g" : "b");
+                return { maxRange, channel };
+            }
+
+            const buckets = [initialBucket];
+
+            while (buckets.length < k) {
+                let bestIdx = -1;
+                let widestRange = -1;
+                let splitChannel = "r";
+
+                for (let i = 0; i < buckets.length; i++) {
+                    if (buckets[i].length < 2) continue;
+                    const { maxRange, channel } = getChannelRange(buckets[i]);
+                    if (maxRange > widestRange) {
+                        widestRange = maxRange;
+                        bestIdx = i;
+                        splitChannel = channel;
+                    }
+                }
+
+                if (bestIdx === -1) break;
+
+                const bucket = buckets.splice(bestIdx, 1)[0];
+                bucket.sort((a, b) => a[splitChannel] - b[splitChannel]);
+
+                let totalWeight = 0;
+                for (let i = 0; i < bucket.length; i++) totalWeight += bucket[i].count;
+
+                const halfWeight = totalWeight / 2;
+                let runningWeight = 0;
+                let splitPos = 1;
+                for (let i = 0; i < bucket.length - 1; i++) {
+                    runningWeight += bucket[i].count;
+                    if (runningWeight >= halfWeight) {
+                        splitPos = i + 1;
+                        break;
+                    }
+                }
+
+                buckets.push(bucket.slice(0, splitPos));
+                buckets.push(bucket.slice(splitPos));
+            }
+
+            const centroids = buckets.map(bucket => {
+                let rSum = 0, gSum = 0, bSum = 0, countSum = 0;
+                for (let i = 0; i < bucket.length; i++) {
+                    const c = bucket[i];
+                    rSum += c.r * c.count;
+                    gSum += c.g * c.count;
+                    bSum += c.b * c.count;
+                    countSum += c.count;
+                }
+                return [
+                    Math.round(rSum / countSum),
+                    Math.round(gSum / countSum),
+                    Math.round(bSum / countSum)
+                ];
+            });
+
+            const quantizedData = new Uint8ClampedArray(data.length);
+            const nearestCache = new Map();
+
+            for (let i = 0; i < totalPixels; i++) {
+                const offset = i * 4;
+                const r = data[offset];
+                const g = data[offset + 1];
+                const b = data[offset + 2];
+                const key = (r << 16) | (g << 8) | b;
+
+                let centroid = nearestCache.get(key);
+                if (!centroid) {
+                    let minDist = Infinity;
+                    for (let j = 0; j < centroids.length; j++) {
+                        const [cr, cg, cb] = centroids[j];
+                        const dist = (cr - r) ** 2 + (cg - g) ** 2 + (cb - b) ** 2;
+                        if (dist < minDist) {
+                            minDist = dist;
+                            centroid = centroids[j];
+                        }
+                    }
+                    nearestCache.set(key, centroid);
+                }
+
+                quantizedData[offset] = centroid[0];
+                quantizedData[offset + 1] = centroid[1];
+                quantizedData[offset + 2] = centroid[2];
+                quantizedData[offset + 3] = 255;
+            }
+
+            return quantizedData;
+        }
+
+        function renderAssignedPalette(assignedPalette, targetFullCanvas, targetPreviewCanvas, targetBox) {
+            const { w, h, totalPixels, inverseIndices } = cachedQuantizedState;
+            targetFullCanvas.width = w;
+            targetFullCanvas.height = h;
+            const outCtx = targetFullCanvas.getContext("2d");
+            const outImgData = outCtx.createImageData(w, h);
+            const outData = outImgData.data;
+
+            for (let i = 0; i < totalPixels; i++) {
+                const [nr, ng, nb] = assignedPalette[inverseIndices[i]];
+                const offset = i * 4;
+                outData[offset] = nr;
+                outData[offset + 1] = ng;
+                outData[offset + 2] = nb;
+                outData[offset + 3] = 255;
+            }
+
+            outCtx.putImageData(outImgData, 0, 0);
+            renderPreview(targetFullCanvas, targetPreviewCanvas, targetBox);
+        }
+
+        function runNearestNeighborSwap() {
+            const { uniquePixels } = cachedQuantizedState;
+            const availablePool = paletteRgb.map(rgb => [...rgb]);
+            const assignedPalette = [];
+
+            for (let i = 0; i < uniquePixels.length; i++) {
+                const [ur, ug, ub] = uniquePixels[i];
+                let minDist = Infinity;
+                let minIdx = 0;
+
+                for (let j = 0; j < availablePool.length; j++) {
+                    const [pr, pg, pb] = availablePool[j];
+                    const dist = (pr - ur) ** 2 + (pg - ug) ** 2 + (pb - ub) ** 2;
+                    if (dist < minDist) {
+                        minDist = dist;
+                        minIdx = j;
+                    }
+                }
+
+                const chosenRgb = availablePool.splice(minIdx, 1)[0];
+                log(`${rgbToHex(ur, ug, ub)} -> ${rgbToHex(chosenRgb[0], chosenRgb[1], chosenRgb[2])}`);
+                assignedPalette.push(chosenRgb);
+            }
+
+            return assignedPalette;
+        }
+
+        function runRerollSwap(lockCardstock) {
+            const { uniquePixels } = cachedQuantizedState;
+
+            // Determine which quantized color slots already mapped to #F1EEEE in the swapped photo
+            const lockedIndices = new Set();
+            for (let i = 0; i < uniquePixels.length; i++) {
+                if (!lockCardstock || !swappedAssignedPalette) continue;
+                const [sr, sg, sb] = swappedAssignedPalette[i];
+                if (rgbToHex(sr, sg, sb).toUpperCase() === LOCKED_HEX) {
+                    lockedIndices.add(i);
+                }
+            }
+
+            // Remove #F1EEEE from the shuffle pool when locking so no other slot steals #F1EEEE
+            let availablePool = paletteRgb.filter(rgb => {
+                if (lockCardstock && lockedIndices.size > 0) {
+                    return rgbToHex(rgb[0], rgb[1], rgb[2]).toUpperCase() !== LOCKED_HEX;
+                }
+                return true;
+            }).map(rgb => [...rgb]);
+
+            availablePool = shuffleArray(availablePool);
+            const assignedPalette = new Array(uniquePixels.length);
+
+            for (let i = 0; i < uniquePixels.length; i++) {
+                const [ur, ug, ub] = uniquePixels[i];
+
+                if (lockedIndices.has(i)) {
+                    assignedPalette[i] = [...lockedRgb];
+                    log(`${rgbToHex(ur, ug, ub)} -> ${LOCKED_HEX} (preserved from swapped photo)`);
+                    continue;
+                }
+
+                if (availablePool.length === 0) {
+                    log(`Warning: Pool exhausted at ${rgbToHex(ur, ug, ub)}, keeping color.`);
+                    assignedPalette[i] = [ur, ug, ub];
+                    continue;
+                }
+
+                const chosenRgb = availablePool.pop();
+                log(`${rgbToHex(ur, ug, ub)} -> ${rgbToHex(chosenRgb[0], chosenRgb[1], chosenRgb[2])}`);
+                assignedPalette[i] = chosenRgb;
+            }
+
+            return assignedPalette;
+        }
+
+        function handleFileUpload(file) {
+            if (!file || !file.type.startsWith("image/")) return;
+
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                const img = new Image();
+                img.onload = () => {
+                    hasSource = true;
+                    cachedQuantizedState = null;
+                    swappedAssignedPalette = null;
+                    hasSwapped = false;
+                    hasRerolled = false;
+
+                    fullSourceCanvas.width = img.width;
+                    fullSourceCanvas.height = img.height;
+                    fullSourceCanvas.getContext("2d").drawImage(img, 0, 0);
+
+                    renderPreview(fullSourceCanvas, sourceCanvas, sourceBox);
+                    resetPreview(quantizedCanvas, quantizedBox);
+                    resetPreview(swappedCanvas, swappedBox);
+                    resetPreview(rerollCanvas, rerollBox);
+
+                    inspectSourceBtn.disabled = false;
+                    inspectQuantBtn.disabled = true;
+                    inspectSwappedBtn.disabled = true;
+                    inspectRerollBtn.disabled = true;
+
+                    quantizeBtn.disabled = false;
+                    swapBtn.disabled = true;
+                    rerollBtn.disabled = true;
+                    downloadSwappedBtn.disabled = true;
+                    downloadRerollBtn.disabled = true;
+
+                    sourceStatus.textContent = `${file.name} (${img.width} × ${img.height}px)`;
+                    quantStatus.textContent = "Ready to quantize";
+                    swapStatus.textContent = "Waiting for quantized image";
+                    rerollStatus.textContent = "Waiting for swapped image";
+
+                    logOutput.value = "";
+                    log(`[Step 1] Loaded ${file.name} (${img.width}x${img.height})`);
+                };
+                img.src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Drag-and-drop & click upload handlers
+        dropZone.addEventListener("click", () => imageInput.click());
+        dropZone.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                imageInput.click();
+            }
+        });
+
+        dropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("dragover");
+        });
+
+        dropZone.addEventListener("dragleave", () => {
+            dropZone.classList.remove("dragover");
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("dragover");
+            const file = e.dataTransfer.files[0];
+            handleFileUpload(file);
+        });
+
+        imageInput.addEventListener("change", (e) => {
+            handleFileUpload(e.target.files[0]);
+        });
+
+        // Step 2: Quantize Image
+        quantizeBtn.addEventListener("click", () => {
+            if (!hasSource) return;
+
+            const w = fullSourceCanvas.width;
+            const h = fullSourceCanvas.height;
+            const srcCtx = fullSourceCanvas.getContext("2d");
+            const imgData = srcCtx.getImageData(0, 0, w, h);
+            const totalPixels = w * h;
+
+            let workingData = imgData.data;
+            let { uniquePixels, inverseIndices } = extractUniqueColors(workingData, totalPixels);
+
+            log(`[Step 2] Detected ${uniquePixels.length} unique colors.`);
+
+            fullQuantCanvas.width = w;
+            fullQuantCanvas.height = h;
+            const quantCtx = fullQuantCanvas.getContext("2d");
+
+            if (uniquePixels.length > paletteRgb.length) {
+                log(`[Step 2] Quantizing down to ${paletteRgb.length} colors via Median Cut...`);
+                workingData = medianCutQuantize(workingData, totalPixels, paletteRgb.length);
+                quantCtx.putImageData(new ImageData(workingData, w, h), 0, 0);
+
+                const extracted = extractUniqueColors(workingData, totalPixels);
+                uniquePixels = extracted.uniquePixels;
+                inverseIndices = extracted.inverseIndices;
+                log(`[Step 2] Quantized to ${uniquePixels.length} colors.`);
+                quantStatus.textContent = `Quantized to ${uniquePixels.length} colors`;
+            } else {
+                quantCtx.putImageData(imgData, 0, 0);
+                log(`[Step 2] Image already has ≤${paletteRgb.length} colors.`);
+                quantStatus.textContent = `${uniquePixels.length} colors (no reduction needed)`;
+            }
+
+            renderPreview(fullQuantCanvas, quantizedCanvas, quantizedBox);
+            cachedQuantizedState = { w, h, totalPixels, uniquePixels, inverseIndices };
+            swappedAssignedPalette = null;
+
+            // Reset downstream outputs if re-quantized
+            hasSwapped = false;
+            hasRerolled = false;
+            resetPreview(swappedCanvas, swappedBox);
+            resetPreview(rerollCanvas, rerollBox);
+
+            inspectQuantBtn.disabled = false;
+            inspectSwappedBtn.disabled = true;
+            inspectRerollBtn.disabled = true;
+
+            swapBtn.disabled = false;
+            rerollBtn.disabled = true;
+            downloadSwappedBtn.disabled = true;
+            downloadRerollBtn.disabled = true;
+
+            swapStatus.textContent = "Ready to swap";
+            rerollStatus.textContent = "Waiting for swapped image";
+        });
+
+        // Step 3: Swap into Target Palette
+        swapBtn.addEventListener("click", () => {
+            if (!cachedQuantizedState) return;
+
+            log("[Step 3] Mapping quantized colors to nearest palette entries...");
+            const assignedPalette = runNearestNeighborSwap();
+            swappedAssignedPalette = assignedPalette;
+
+            renderAssignedPalette(assignedPalette, fullSwappedCanvas, swappedCanvas, swappedBox);
+
+            hasSwapped = true;
+            inspectSwappedBtn.disabled = false;
+            downloadSwappedLink.href = fullSwappedCanvas.toDataURL("image/png");
+            downloadSwappedBtn.disabled = false;
+            rerollBtn.disabled = false;
+            swapStatus.textContent = "Palette swapped";
+            rerollStatus.textContent = "Ready to reroll";
+            log("[Step 3] Swapped output ready.");
+        });
+
+        // Step 4: Reroll Palette Mapping
+        rerollBtn.addEventListener("click", () => {
+            if (!cachedQuantizedState || !swappedAssignedPalette) return;
+
+            const lockCardstock = lockCardstockCheckbox.checked;
+            log(`[Step 4] Rerolling palette (keep #F1EEEE from swapped photo: ${lockCardstock ? "ON" : "OFF"})...`);
+            const assignedPalette = runRerollSwap(lockCardstock);
+
+            renderAssignedPalette(assignedPalette, fullRerollCanvas, rerollCanvas, rerollBox);
+
+            hasRerolled = true;
+            inspectRerollBtn.disabled = false;
+            downloadRerollLink.href = fullRerollCanvas.toDataURL("image/png");
+            downloadRerollBtn.disabled = false;
+            rerollStatus.textContent = "Palette rerolled";
+            log("[Step 4] Rerolled output ready.");
+        });
+    </script>
+</body>
+
+</html>
