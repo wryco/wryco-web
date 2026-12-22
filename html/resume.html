@@ -1,0 +1,1818 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lewis Brown Resume</title>
+  <meta name="description" content="Resume and profile of Lewis Brown, Founder at Braillest.com.">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #dbeafe;
+      --accent-text: #1e3a8a;
+      --focus: #2563eb;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --max-w: 1920px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f172a;
+        --surface: #1e293b;
+        --surface-alt: #0f172a;
+        --text: #f8fafc;
+        --text-muted: #cbd5e1;
+        --border: #334155;
+        --accent: #60a5fa;
+        --accent-hover: #93c5fd;
+        --accent-soft: #1e3a8a;
+        --accent-text: #dbeafe;
+        --focus: #93c5fd;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    :root[data-contrast="high"] {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-alt: #141414;
+      --text: #ffffff;
+      --text-muted: #f1f5f9;
+      --border: #ffffff;
+      --accent: #8e44ad;
+      --accent-hover: #9b59b6;
+      --accent-soft: #262626;
+      --accent-text: #8e44ad;
+      --focus: #8e44ad;
+      --shadow: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.6;
+      color: var(--text);
+      background-color: var(--bg);
+    }
+
+    /* Skip Link */
+    .skip-link {
+      position: absolute;
+      top: -100%;
+      left: 1rem;
+      z-index: 1000;
+      padding: 0.75rem 1.25rem;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: 0 0 var(--radius) var(--radius);
+    }
+
+    :root[data-contrast="high"] .skip-link {
+      color: #000000;
+    }
+
+    .skip-link:focus {
+      top: 0;
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Focus visibility */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 3px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max-w);
+      margin-inline: auto;
+      padding-inline: 1.25rem;
+    }
+
+    /* Header */
+    header.site-header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding-block: 2rem 1.5rem;
+    }
+
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+
+    h1 {
+      margin: 0 0 0.25rem;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .headline {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .location {
+      margin: 0.35rem 0 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .contrast-toggle {
+      padding: 0.5rem 0.9rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .contrast-toggle:hover {
+      border-color: var(--accent);
+    }
+
+    .contact-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem 1.25rem;
+      list-style: none;
+      margin: 1.25rem 0 0;
+      padding: 0;
+    }
+
+    .contact-list a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .contact-list a:hover {
+      color: var(--accent-hover);
+    }
+
+    /* Navigation */
+    nav.primary-nav {
+      background-color: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    nav.primary-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      list-style: none;
+      margin: 0;
+      padding: 0.75rem 0;
+    }
+
+    nav.primary-nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.25rem 0.4rem;
+      border-radius: 4px;
+    }
+
+    nav.primary-nav a:hover,
+    nav.primary-nav a[aria-current="true"] {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    /* Main Content */
+    main {
+      padding-block: 2rem 3.5rem;
+    }
+
+    section {
+      margin-bottom: 2.75rem;
+      scroll-margin-top: 4rem;
+    }
+
+    h2 {
+      margin: 0 0 1rem;
+      font-size: 1.6rem;
+      line-height: 1.25;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--accent);
+    }
+
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .summary-card p {
+      margin: 0;
+    }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+      gap: 1rem;
+      margin-top: 1.25rem;
+      padding: 0;
+      list-style: none;
+    }
+
+    .highlights-grid li {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .metric {
+      display: block;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.2;
+    }
+
+    .metric-label {
+      display: block;
+      margin-top: 0.25rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    /* Experience Timeline Graph */
+    .timeline-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .timeline-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .timeline-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .timeline-caption {
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .timeline-scroll {
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .timeline-chart {
+      min-width: 640px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .timeline-axis {
+      display: grid;
+      grid-template-columns: 15.5rem 1fr;
+      align-items: end;
+      margin-bottom: 0.5rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .timeline-axis-track {
+      position: relative;
+      height: 1.25rem;
+    }
+
+    .timeline-year-tick {
+      position: absolute;
+      bottom: 0;
+      transform: translateX(-100%);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .timeline-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      position: relative;
+    }
+
+    .timeline-row {
+      display: grid;
+      grid-template-columns: 15.5rem 1fr;
+      align-items: center;
+      gap: 0.5rem;
+      min-height: 1.65rem;
+    }
+
+    .timeline-row[hidden] {
+      display: none;
+    }
+
+    .timeline-label {
+      font-size: 0.8rem;
+      line-height: 1.2;
+      color: var(--text);
+      padding-right: 0.5rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timeline-label strong {
+      font-weight: 600;
+    }
+
+    .timeline-label span {
+      color: var(--text-muted);
+    }
+
+    .timeline-track {
+      position: relative;
+      height: 1.35rem;
+      background-color: var(--surface-alt);
+      border-radius: 4px;
+    }
+
+    .timeline-gridline {
+      position: absolute;
+      top: -0.25rem;
+      bottom: -0.25rem;
+      width: 1px;
+      background-color: var(--border);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .timeline-bar {
+      position: absolute;
+      top: 0.15rem;
+      bottom: 0.15rem;
+      min-width: 6px;
+      background-color: var(--accent);
+      border: 1px solid var(--accent-hover);
+      border-radius: 4px;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .timeline-bar.is-present {
+      border-top-right-radius: 2px;
+      border-bottom-right-radius: 2px;
+      background-image: repeating-linear-gradient(-45deg,
+          transparent,
+          transparent 5px,
+          rgba(255, 255, 255, 0.22) 5px,
+          rgba(255, 255, 255, 0.22) 10px);
+    }
+
+    .timeline-bar:hover,
+    .timeline-bar:focus-visible {
+      background-color: var(--accent-hover);
+      transform: scaleY(1.15);
+      z-index: 5;
+    }
+
+    :root[data-contrast="high"] .timeline-bar {
+      border-color: #ffffff;
+    }
+
+    .timeline-tooltip {
+      position: fixed;
+      z-index: 200;
+      pointer-events: none;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      padding: 0.45rem 0.7rem;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      max-width: 18rem;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+    }
+
+    .timeline-tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Filter Toolbar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-btn {
+      padding: 0.45rem 0.95rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    :root[data-contrast="high"] .filter-btn[aria-pressed="true"] {
+      color: #000000;
+    }
+
+    .filter-status {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    /* Experience Cards */
+    .experience-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    article.role-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem 1.5rem;
+      box-shadow: var(--shadow);
+      scroll-margin-top: 4.5rem;
+    }
+
+    article.role-card[hidden] {
+      display: none;
+    }
+
+    .role-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.35rem 1rem;
+      margin-bottom: 0.6rem;
+    }
+
+    h3 {
+      margin: 0;
+      font-size: 1.2rem;
+      line-height: 1.3;
+    }
+
+    .org-name {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .role-meta {
+      margin: 0.15rem 0 0.75rem;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 1rem;
+    }
+
+    .role-note {
+      font-size: 0.9rem;
+      font-style: italic;
+      color: var(--text-muted);
+      margin: 0 0 0.75rem;
+    }
+
+    .role-card p {
+      margin: 0 0 0.75rem;
+      max-width: 72ch;
+    }
+
+    .role-card h4 {
+      margin: 1rem 0 0.4rem;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .role-card ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .role-card li+li {
+      margin-top: 0.4rem;
+    }
+
+    /* Grouped Skills & Credentials */
+    .credentials-grid {}
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem 1.4rem;
+      box-shadow: var(--shadow);
+    }
+
+    .info-card h3 {
+      margin-bottom: 0.65rem;
+      font-size: 1.15rem;
+    }
+
+    .info-card ul {
+      margin: 0;
+      padding-left: 1.25rem;
+    }
+
+    .info-card li+li {
+      margin-top: 0.35rem;
+    }
+
+    /* Education */
+    .education-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Footer */
+    footer.site-footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding-block: 1.5rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    footer .container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: center;
+    }
+
+    footer a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    summary {
+      cursor: pointer;
+    }
+
+    article.role-card ul {
+      list-style: circle;
+      margin-top: 0.75em;
+    }
+
+    @media print {
+
+      nav.primary-nav,
+      .filter-bar,
+      .contrast-toggle,
+      .skip-link,
+      .no-render,
+      .timeline-tooltip {
+        display: none !important;
+      }
+
+      body {
+        background: #ffffff;
+        color: #000000;
+      }
+
+      article.role-card[hidden] {
+        display: block !important;
+      }
+
+      article.role-card,
+      .summary-card,
+      .info-card,
+      .timeline-card {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+
+      .timeline-bar {
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      /* Grid override 2x2 */
+      .highlights-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+
+      /* Open details in print */
+      details::details-content {
+        display: block;
+        content-visibility: visible;
+        height: auto !important;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .timeline-row {
+        grid-template-columns: 10rem 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <div>
+          <h1>Lewis Brown</h1>
+          <p class="headline">Multidisciplinary Engineer</p>
+        </div>
+        <button type="button" id="contrast-toggle" class="contrast-toggle" aria-pressed="false">
+          High Contrast Mode
+        </button>
+      </div>
+
+      <ul class="contact-list" aria-label="Contact and profile links">
+        <li>
+          <a href="mailto:lewis@wryco.com">lewis@wryco.com</a>
+        </li>
+        <li>
+          <a href="https://www.github.com/ramity" target="_blank" rel="noopener noreferrer">
+            Github<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.linkedin.com/in/ramity" target="_blank" rel="noopener noreferrer">
+            LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://ramity.github.io/portfolio/" target="_blank" rel="noopener noreferrer">
+            Portfolio<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://www.printables.com/@ramity" target="_blank" rel="noopener noreferrer">
+            Printables<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://braillest.com" target="_blank" rel="noopener noreferrer">
+            braillest.com<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://wryco.com" target="_blank" rel="noopener noreferrer">
+            wryco.com<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </header>
+
+  <nav class="primary-nav" aria-label="Page sections">
+    <div class="container">
+      <ul>
+        <li><a href="#summary">Summary</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#skills-credentials">Skills & Credentials</a></li>
+        <li><a href="#education">Education</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main id="main-content" class="container">
+    <section id="summary" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Summary</h2>
+      <div class="summary-card">
+        <p>
+          Life long software enthusiast and technology philanthropist. Passionate about understanding and driving social
+          change with software. Founder at Braillest.com. Prior experiences in full-stack web and supporting CMS,
+          computer vision, real-time processing, 3D-printing, and machine learning services. Frequent contributor to
+          open-source and public domain works.
+        </p>
+      </div>
+
+      <ul class="highlights-grid" aria-label="Career highlights">
+        <li>
+          <span class="metric">$10M-$100M</span>
+          <span class="metric-label">in fraud prevented annually via custom fraud engine at H&R Block.</span>
+        </li>
+        <li>
+          <span class="metric">$700K</span>
+          <span class="metric-label">in labor savings annually from basis of bearing AI automation.</span>
+        </li>
+        <li>
+          <span class="metric">85%</span>
+          <span class="metric-label">equipment cost reduction via 3D printed mold workflow.</span>
+        </li>
+        <li>
+          <span class="metric">4,000+</span>
+          <span class="metric-label">active ARDOT and contractor users supported at CTTP.</span>
+        </li>
+      </ul>
+    </section>
+
+    <section id="experience" aria-labelledby="experience-heading">
+      <h2 id="experience-heading">Experience</h2>
+
+      <!-- Experience Timeline Graph -->
+      <div class="timeline-card" id="experience-timeline" aria-label="Experience timeline graph">
+        <div class="timeline-header">
+          <h3 class="timeline-title">Career Timeline</h3>
+          <p class="timeline-caption">Striped bars indicate ongoing positions through the current month. Select a bar to
+            jump to the role.</p>
+        </div>
+        <div class="timeline-scroll">
+          <div class="timeline-chart" id="timeline-chart" role="img"
+            aria-label="Gantt-style timeline showing overlapping work experience from 2013 to present."></div>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter experience by category">
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All Roles</button>
+        <button type="button" class="filter-btn" data-filter="AI" aria-pressed="false">AI</button>
+        <button type="button" class="filter-btn" data-filter="software" aria-pressed="false">Software</button>
+        <button type="button" class="filter-btn" data-filter="CAD" aria-pressed="false">CAD</button>
+        <button type="button" class="filter-btn" data-filter="operations" aria-pressed="false">Operations</button>
+        <span id="filter-status" class="filter-status" aria-hidden="true">Showing all 15 roles</span>
+      </div>
+
+      <div class="experience-list" id="experience-list">
+        <!-- ClearCut DieWorks -->
+        <article class="role-card" data-category="CAD,software,AI">
+          <div class="role-header">
+            <h3>Laser CAD Designer - <span class="org-name">ClearCut DieWorks</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>October 2026 - Present</span>
+          </p>
+        </article>
+
+        <!-- Braillest.com -->
+        <article class="role-card" data-category="CAD,software,AI,operations">
+          <div class="role-header">
+            <h3>Founder - <span class="org-name">Braillest.com</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>January 2025 - Present</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Built a 3D-printed mold workflow for schools, libraries, publishers, and individuals, cutting
+                equipment
+                costs by 85% while matching commercial embosser throughput.</li>
+              <li>Engineered an end-to-end Python pipeline using LibLouis and Build123D to convert PDFs, EPUBs, HTML,
+                and
+                plain text into slicer-ready STL files in under 30 seconds.</li>
+              <li>Published 400+ open-source Braille mold designs alongside full documentation for community adoption.
+              </li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- Blew & Associates, P.A. -->
+        <article class="role-card" data-category="AI,CAD">
+          <div class="role-header">
+            <h3>Drafting Technician I - <span class="org-name">Blew & Associates, P.A.</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>April 2026 - June 2026 (3 months)</span>
+            <span>Fayetteville, Arkansas, United States</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li><strong>Survey Drafting:</strong> Produced boundary, ALTA/NSPS, and topographic surveys in Carlson
+                AutoCAD.</li>
+              <li><strong>Deed Research:</strong> Conducted deed research and plotted property boundaries to verify
+                legal
+                descriptions.</li>
+              <li><strong>Drawing Development:</strong> Translated field data, rough sketches, and engineering
+                specifications into technical drawings and plats.</li>
+              <li><strong>Cross-Functional Collaboration:</strong> Coordinated with field survey crews and project
+                managers to prepare site data for final surveyor approval.</li>
+              <li><strong>Revisions & Compliance:</strong> Updated plats and layouts for scope changes while maintaining
+                compliance with zoning codes and industry standards.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- H&R Block -->
+        <article class="role-card" data-category="software,AI">
+          <div class="role-header">
+            <h3>Senior Security Engineer (AI) - <span class="org-name">H&R Block</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>June 2023 - December 2024 (1 year 7 months)</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Contributed to H&R Block's first enterprise-scale fraud detection platform powering its DIY tax
+                products—achieving 100% scoring coverage in 2024, catching 100% of later IRS-flagged cases, and
+                uncovering emerging fraud signatures.</li>
+              <li>Built a production C# real-time rule engine and rewrote core services to boost processing performance
+                by
+                660%, meeting sub-400ms latency targets at up to 200 requests/s and terabit/s throughput.</li>
+              <li>Cut enterprise cloud spend in half and reduced projected fraud operations costs by 92%, saving tens of
+                millions of dollars annually.</li>
+              <li>Built real-time alerting and analytics dashboards while improving telemetry, monitoring, and incident
+                response workflows; mentored seven junior engineers.</li>
+              <li>Authored Terraform modules, managed Azure infrastructure, and built CI/CD pipelines enabling sub-hour
+                feature delivery and zero-downtime deployments.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- Flying Company -->
+        <article class="role-card" data-category="software,AI">
+          <div class="role-header">
+            <h3>Full Stack Engineer - <span class="org-name">Flying Company</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>June 2022 - June 2023 (1 year 1 month)</span>
+            <span>Bentonville, Arkansas, United States</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Built a full-stack charter booking platform using Angular, Node.js, Python, and SQL with trip booking,
+                pilot reverse-auction bidding, and Stripe payments.</li>
+              <li>Architected and deployed RESTful microservices on AWS using infrastructure-as-code and automated
+                provisioning.</li>
+              <li>Containerized services with Docker and built CI/CD pipelines to automate builds, testing, and
+                deployments.</li>
+              <li>Managed production cloud infrastructure, monitoring, incident response, and performance optimization.
+              </li>
+              <li>Led code reviews, maintained API and developer documentation, and collaborated with a 3-engineer team
+                and
+                stakeholders on product planning.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- U of A: Graduate Teaching Assistant -->
+        <article class="role-card" data-category="software">
+          <div class="role-header">
+            <h3>Graduate Teaching Assistant - <span class="org-name">University of Arkansas Department of Computer
+                Science and Computer Engineering</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>August 2022 - December 2022 (5 months)</span>
+            <span>Fayetteville, Arkansas, United States</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Led three weekly lab sections for Programming Foundations I & II (C++), supporting ~300 students
+                through
+                lectures, labs, office hours, and exam review sessions.</li>
+              <li>Created lab exercises, homework, question banks, and assessments, and streamlined an automated grading
+                workflow with unit tests and scripts for faster, consistent feedback.</li>
+              <li>Maintained a public course repository of example code, lecture notes, and solutions, integrating LMS
+                tools for remote and hybrid delivery.</li>
+              <li>Mentored students one-on-one, supervised undergraduate TAs, and partnered with faculty to refine
+                curriculum and grading practices.</li>
+              <li>Analyzed student performance to address common misconceptions, implemented accommodations, and upheld
+                academic integrity standards.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- U of A: Graduate Research Assistant -->
+        <article class="role-card" data-category="software,AI">
+          <div class="role-header">
+            <h3>Graduate Research Assistant - <span class="org-name">University of Arkansas Department of Computer
+                Science and Computer Engineering</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>February 2020 - August 2022 (2 years 7 months)</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Contributed to a DoE-funded ML CVE patch remediation and recommendation system designed to reduce
+                operator
+                workload and harden U.S. power grids.</li>
+              <li>Architected and trained ML models to recommend optimal patch strategies based on system configuration
+                and threat level.</li>
+              <li>Built ETL pipelines to normalize large CVE provider datasets into a single canonical format for model
+                training and inference.</li>
+              <li>Developed a Django web application to visualize CVE data and deliver actionable patch recommendations
+                to
+                system operators.</li>
+              <li>Implemented auditable AI decision-making workflows aligned with the NIST AI Risk Management Framework
+                (RMF).</li>
+              <li>Co-authored peer-reviewed research (including a paper for the Seventh ACM/IEEE Symposium on Edge
+                Computing) and supported conference paper reviews, data analysis, and presentations.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- CTTP: Full Stack Engineer -->
+        <article class="role-card" data-category="software">
+          <div class="role-header">
+            <h3>Full Stack Engineer - <span class="org-name">Center for Training Transportation Professionals
+                (CTTP)</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>August 2018 - February 2020 (1 year 7 months)</span>
+            <span>University of Arkansas Research Center</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Scaled a cross-functional engineering team from 1 to 5 engineers, leading the full-stack digital
+                transformation of ARDOT's statewide certification and compliance systems.</li>
+              <li>Architected and launched four LAMP + Symfony back-ends with Angular front-ends, supporting
+                certification,
+                classroom registration, lab inspection, and compliance workflows for 4,000+ users.</li>
+              <li>Automated email notifications for certification expirations, class sign-ups, and payments, and
+                integrated the University of Arkansas payment gateway with full PCI-DSS compliance.</li>
+              <li>Built an offline-capable lab inspection app for state auditors, Dockerized the full stack, and
+                engineered a core calendar system with 9+ years of continuous, zero-downtime operation.</li>
+              <li>Established agile engineering practices—including code reviews, backlog grooming, and same-day PR
+                turnaround—to accelerate onboarding and release velocity.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- Walmart -->
+        <article class="role-card" data-category="software,AI">
+          <div class="role-header">
+            <h3>Software Developer - <span class="org-name">Walmart</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>May 2018 - August 2018 (4 months)</span>
+            <span>Bentonville, AR</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Collaborated in a 10-engineer team to build internal automation tools across Walmart business units,
+                handling stakeholder requirements, prioritization, and incremental releases.</li>
+              <li>Built a human-moderated Tesseract OCR pipeline to digitize and label millions of receipts and
+                invoices,
+                improving extraction accuracy and cutting manual processing time with heuristic validation.</li>
+              <li>Prototyped and pitched an in-house solution to the CTO that beat two vendor alternatives by
+                demonstrating a working proof-of-concept, ROI analysis, and production rollout plan.</li>
+              <li>Scaled computer vision workloads from a single server to a 10-node Docker cluster using Celery,
+                RabbitMQ, Redis, and MySQL with retry policies, structured logging, and operational metrics.</li>
+              <li>Delivered automated test suites, CI/CD pipelines, runbooks, and technical documentation while
+                mentoring
+                interns and partnering with SREs on on-call readiness.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- Thrive GmbH -->
+        <article class="role-card" data-category="software">
+          <div class="role-header">
+            <h3>Full Stack Developer - <span class="org-name">Thrive GmbH</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>December 2016 - May 2018 (1 year 6 months)</span>
+            <span>Bietigheim-Bissingen, Germany</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <p>
+              Thrive GmbH is a German software consultancy specializing in web applications, embedded systems, and IoT
+              integration. Working remotely with distributed teams across Germany, the U.S., and Czechia, I delivered
+              two
+              flagship initiatives that reduced manual effort, eliminated errors, and scaled operations.
+            </p>
+            <h4>BMW Manufacturing</h4>
+            <ul>
+              <li>Built and deployed a PHP microservice connecting a custom barcode-scanning glove and programmable
+                e-ink
+                displays to BMW's MQTT IoT network for real-time inventory tracking.</li>
+              <li>Replaced legacy pen-and-paper workflows with an LED-guided, dual-scan confirmation system, eliminating
+                part-pulling errors.</li>
+              <li>Orchestrated end-to-end data flow between MQTT, the PHP API, and edge devices, achieving 100ms latency
+                and 100% uptime during pilot deployment.</li>
+            </ul>
+            <h4>EU Bürgerbus</h4>
+            <ul>
+              <li>Developed a dynamic routing platform for an EU-funded rural transit service with strict
+                destination-time
+                constraints.</li>
+              <li>Extended OpenStreetMap and OSRM to handle routing, time-slot management, and device communication,
+                enabling accurate pickup windows.</li>
+              <li>Built a LAMP + Laravel backend and React + Leaflet frontend designed for multi-region expansion and
+                real-time schedule recalculation.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- CTTP: Full Stack Developer -->
+        <article class="role-card" data-category="software">
+          <div class="role-header">
+            <h3>Full Stack Developer - <span class="org-name">Center for Training Transportation Professionals
+                (CTTP)</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>February 2016 - May 2018 (2 years 4 months)</span>
+            <span>University of Arkansas Research Center</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Scaled a cross-functional engineering team from 1 to 5 engineers, leading the full-stack digital
+                transformation of ARDOT's statewide certification and compliance systems.</li>
+              <li>Architected and launched four LAMP + Symfony back-ends with Angular front-ends, supporting
+                certification,
+                classroom registration, lab inspection, and compliance workflows for 4,000+ users.</li>
+              <li>Automated email notifications for certification expirations, class sign-ups, and payments, and
+                integrated the University of Arkansas payment gateway with full PCI-DSS compliance.</li>
+              <li>Built an offline-capable lab inspection app for state auditors, Dockerized the full stack, and
+                engineered a core calendar system with 9+ years of continuous, zero-downtime operation.</li>
+              <li>Established agile engineering practices—including code reviews, backlog grooming, and same-day PR
+                turnaround—to accelerate onboarding and release velocity.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- Chick-fil-A -->
+        <article class="role-card no-render" data-category="operations">
+          <div class="role-header">
+            <h3>Team Member - <span class="org-name">Chick-fil-A</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>July 2015 - September 2015 (3 months)</span>
+            <span>Fayetteville, Arkansas</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Delivered fast, accurate customer service at a high-volume store adjacent to the University of
+                Arkansas
+                campus.</li>
+              <li>Rotated across front-of-house, back-of-house, opening, and closing shifts to support daily restaurant
+                operations.</li>
+              <li>Maintained 100% POS accuracy across cash, credit, and mobile transactions during peak rushes.</li>
+              <li>Supported kitchen prep and upheld Chick-fil-A's cleanliness, speed, and hospitality standards.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- Hershey Creamery Company -->
+        <article class="role-card no-render" data-category="operations">
+          <div class="role-header">
+            <h3>Loader - <span class="org-name">Hershey Creamery Company</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>June 2013 - August 2015 (2 years 3 months)</span>
+            <span>Salem, Virginia</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Managed inventory and daily operations for $1M in stock inside a -20°F cold-storage warehouse as part
+                of
+                a two-person team.</li>
+              <li>Loaded and unloaded 30+ trucks weekly, staged next-day deliveries, and reconciled stock discrepancies
+                with sales staff.</li>
+              <li>Operated forklifts and pallet jacks in compliance with OSHA and company safety standards.</li>
+              <li>Used the Warehouse Management System (WMS) to track stock levels, generate picking lists, and report
+                inventory variances.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- Delphi Magazine -->
+        <article class="role-card no-render" data-category="operations">
+          <div class="role-header">
+            <h3>Co Designer - <span class="org-name">Delphi Magazine</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>September 2014 - June 2015 (10 months)</span>
+            <span>Salem, Virginia</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Co-designed a Columbia Scholastic Press Association award-winning literary magazine on a 3-month
+                production schedule.</li>
+              <li>Partnered with the lead designer on layout, typography, and ad placement in Adobe InDesign.</li>
+              <li>Edited author-submitted graphics and typography in Adobe Illustrator and Photoshop to maintain a
+                cohesive
+                visual identity.</li>
+              <li>Prepared print-ready files with accurate color profiles, bleed, and resolution, achieving zero
+                post-press
+                revisions and 100% on-time delivery.</li>
+            </ul>
+          </details>
+        </article>
+
+        <!-- GameStop -->
+        <article class="role-card no-render" data-category="operations">
+          <div class="role-header">
+            <h3>Game Advisor - <span class="org-name">GameStop</span></h3>
+          </div>
+          <p class="role-meta">
+            <span>October 2014 - January 2015 (4 months)</span>
+            <span>Roanoke, Virginia</span>
+          </p>
+          <details>
+            <summary>
+              <span>See details</span>
+            </summary>
+            <ul>
+              <li>Drove upsell revenue by providing customers with detailed information on new releases, promotions, and
+                pre-order options, especially during peak traffic periods.</li>
+              <li>Maintained 100% POS accuracy, reconciling daily cash totals and eliminating discrepancies.</li>
+              <li>Prevented out-of-stock incidents through proactive inventory management by restocking shelves and
+                conducting regular stock checks.</li>
+              <li>Surpassed sales targets through close collaboration with team members, ensuring both high performance
+                and exceptional customer service.</li>
+              <li>Resolved customer inquiries and complaints professionally and courteously in person and over the
+                phone,
+                enhancing customer satisfaction and loyalty.</li>
+            </ul>
+          </details>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills-credentials" aria-labelledby="skills-heading">
+      <h2 id="skills-heading">Skills & Credentials</h2>
+      <div class="credentials-grid">
+        <details>
+          <summary>Languages</summary>
+          <ul>
+            <li>Python</li>
+            <li>C++</li>
+            <li>Rust</li>
+            <li>Java</li>
+            <li>PHP</li>
+            <li>HTML</li>
+            <li>CSS</li>
+            <li>SQL</li>
+            <li>Javascript</li>
+            <li>TypeScript</li>
+            <li>WebAssembly</li>
+            <li>MIPS32</li>
+            <li>Lua</li>
+            <li>.NET</li>
+            <li>Objective-C</li>
+            <li>C#</li>
+            <li>MATLAB</li>
+            <li>Erlang</li>
+            <li>Wolfram</li>
+            <li>Arduino</li>
+          </ul>
+        </details>
+        <details>
+          <summary>Software development methodologies</summary>
+          <article>
+            <ul>
+              <li>Agile</li>
+              <li>Scrum</li>
+              <li>Kanban</li>
+              <li>Waterfall</li>
+              <li>Extreme Programming</li>
+            </ul>
+          </article>
+        </details>
+        <details>
+          <summary>Programming, scripting, and templating languages</summary>
+          <ul>
+            <li>Python</li>
+            <li>C++</li>
+            <li>Java</li>
+            <li>PHP</li>
+            <li>HTML4&5</li>
+            <li>JavaScript</li>
+            <li>TypeScript</li>
+            <li>WebAssembly</li>
+            <li>MIPS32</li>
+            <li>CSS2&3</li>
+            <li>SQL</li>
+            <li>Lua</li>
+            <li>.NET</li>
+            <li>Objective-C</li>
+            <li>C#</li>
+            <li>MATLAB</li>
+            <li>Erlang</li>
+            <li>Wolfram</li>
+            <li>Arduino</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Machine learning frameworks</summary>
+          <ul>
+            <li>TensorFlow</li>
+            <li>PyTorch</li>
+            <li>Keras</li>
+            <li>Scikit-learn</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Software development methodologies</summary>
+          <ul>
+            <li>Agile</li>
+            <li>Waterfall</li>
+            <li>Extreme programming</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Frontend frameworks</summary>
+          <ul>
+            <li>AngularJS</li>
+            <li>AngularIO</li>
+            <li>React</li>
+            <li>NativeScript</li>
+            <li>Bootstrap</li>
+            <li>Vue.js</li>
+            <li>Meteor.js</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Frontend libraries</summary>
+          <ul>
+            <li>jQuery</li>
+            <li>DataTables</li>
+            <li>Three.js</li>
+            <li>D3.js</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Backend frameworks</summary>
+          <ul>
+            <li>Django</li>
+            <li>Symfony</li>
+            <li>FastAPI</li>
+            <li>Selenium</li>
+            <li>Flask</li>
+            <li>PHPUnit</li>
+            <li>Laravel</li>
+            <li>Electron</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Backend servers</summary>
+          <ul>
+            <li>Uvicorn</li>
+            <li>Node.js</li>
+            <li>Apache</li>
+            <li>Nginx</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Engines</summary>
+          <ul>
+            <li>OSRM</li>
+            <li>Twig</li>
+            <li>Tesseract-OCR</li>
+            <li>RabbitMQ (broker)</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Backend libraries</summary>
+          <ul>
+            <li>DoctrineORM</li>
+            <li>AsyncIO</li>
+            <li>WKHTMLtoPDF</li>
+            <li>OpenCV</li>
+            <li>OpenGL</li>
+            <li>NumPy</li>
+            <li>Matplotlib</li>
+            <li>SciPy</li>
+            <li>Requests</li>
+            <li>Pandas</li>
+            <li>PHPdotenv</li>
+            <li>StripeAPI</li>
+            <li>Assetic</li>
+            <li>Goutte</li>
+            <li>Typer</li>
+            <li>Discord.py</li>
+            <li>Babel (transpiler)</li>
+            <li>Jupyter Notebook/Lab</li>
+            <li>CUDA</li>
+            <li>Celery</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Package managers</summary>
+          <ul>
+            <li>Composer</li>
+            <li>Pip</li>
+            <li>Chocolatey</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Protocols/standards</summary>
+          <ul>
+            <li>OAuth</li>
+            <li>REST</li>
+            <li>CRUD</li>
+            <li>MQTT</li>
+            <li>SSH</li>
+            <li>OpenStreetMaps</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Database/value store</summary>
+          <ul>
+            <li>Redis</li>
+            <li>Memcached</li>
+            <li>MySQL</li>
+            <li>MariaDB</li>
+            <li>phpMyAdmin</li>
+            <li>CouchDB</li>
+            <li>MongoDB</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Version control</summary>
+          <ul>
+            <li>Git</li>
+            <li>Phabricator</li>
+            <li>GitLab</li>
+          </ul>
+        </details>
+
+        <details>
+          <summary>Containerization</summary>
+          <ul>
+            <li>Docker</li>
+            <li>Kubernetes</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <section id="education" aria-labelledby="education-heading">
+      <h2 id="education-heading">Education</h2>
+      <div class="education-list">
+        <article class="role-card">
+          <h3>University of Arkansas</h3>
+          <p class="role-meta">
+            <span>Master of Science (MS), Computer Science</span>
+            <span>2019 - 2022</span>
+          </p>
+        </article>
+        <article class="role-card">
+          <h3>University of Arkansas</h3>
+          <p class="role-meta">
+            <span>Bachelor of Science (BS), Computer Science</span>
+            <span>2015 - 2019</span>
+          </p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container" style="justify-content: center;">
+      <a href="#main-content" class="no-render">Back to top</a>
+    </div>
+  </footer>
+
+  <div id="timeline-tooltip" class="timeline-tooltip" role="tooltip" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      // High-contrast toggle
+      const contrastBtn = document.getElementById('contrast-toggle');
+      const root = document.documentElement;
+      contrastBtn.addEventListener('click', () => {
+        const isHigh = root.getAttribute('data-contrast') === 'high';
+        if (isHigh) {
+          root.removeAttribute('data-contrast');
+          contrastBtn.setAttribute('aria-pressed', 'false');
+          contrastBtn.textContent = 'High Contrast Mode';
+        } else {
+          root.setAttribute('data-contrast', 'high');
+          contrastBtn.setAttribute('aria-pressed', 'true');
+          contrastBtn.textContent = 'Standard Contrast Mode';
+        }
+      });
+
+      // Auto set high-contrast to on for now
+      root.setAttribute('data-contrast', 'high');
+      contrastBtn.setAttribute('aria-pressed', 'true');
+      contrastBtn.textContent = 'Standard Contrast Mode';
+
+      // Month lookup helper for timeline parsing
+      const MONTHS = {
+        january: 0, jan: 0,
+        february: 1, feb: 1,
+        march: 2, mar: 2,
+        april: 3, apr: 3,
+        may: 4,
+        june: 5, jun: 5,
+        july: 6, jul: 6,
+        august: 7, aug: 7,
+        september: 8, sep: 8, sept: 8,
+        october: 9, oct: 9,
+        november: 10, nov: 10,
+        december: 11, dec: 11
+      };
+
+      const MONTH_NAMES = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+        'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+      ];
+
+      function formatDuration(totalMonths) {
+        const years = Math.floor(totalMonths / 12);
+        const months = totalMonths % 12;
+        const parts = [];
+        if (years > 0) parts.push(`${years} ${years === 1 ? 'year' : 'years'}`);
+        if (months > 0 || parts.length === 0) {
+          parts.push(`${months} ${months === 1 ? 'month' : 'months'}`);
+        }
+        return parts.join(' ');
+      }
+
+      // Dynamically calculate and append duration for "Present" roles before building the timeline
+      const roleCards = document.querySelectorAll('#experience-list .role-card');
+      roleCards.forEach((card) => {
+        const firstSpan = card.querySelector('.role-meta > span:first-child');
+        if (!firstSpan) return;
+
+        const rawText = firstSpan.textContent.trim();
+        if (!/\bpresent\b/i.test(rawText)) return;
+
+        // Strip any existing parenthetical duration just in case
+        const rangePart = rawText.replace(/\s*\([^)]*\)\s*$/, '').trim();
+        const parts = rangePart.split(/\s*-\s*/);
+        if (parts.length < 2) return;
+
+        const start = parseDateToken(parts[0]);
+        const end = parseDateToken(parts[1]); // Resolves "Present" to current month/year
+        if (!start || !end) return;
+
+        // Inclusive month count (e.g., Oct 2026 - Dec 2026 = 3 months)
+        const inclusiveMonths = Math.max(1, (toMonthIndex(end) - toMonthIndex(start)) + 1);
+        firstSpan.textContent = `${parts[0].trim()} - ${parts[1].trim()} (${formatDuration(inclusiveMonths)})`;
+      });
+
+      function parseDateToken(token) {
+        const trimmed = token.trim();
+        if (/^present$/i.test(trimmed)) {
+          const now = new Date();
+          return {
+            year: now.getFullYear(),
+            month: now.getMonth(),
+            isPresent: true
+          };
+        }
+        const match = trimmed.match(/^([A-Za-z]+)\s+(\d{4})$/);
+        if (!match) return null;
+        const monthIndex = MONTHS[match[1].toLowerCase()];
+        if (monthIndex === undefined) return null;
+        return {
+          year: parseInt(match[2], 10),
+          month: monthIndex,
+          isPresent: false
+        };
+      }
+
+      function toMonthIndex(d) {
+        return d.year * 12 + d.month;
+      }
+
+      // Build Experience Timeline Graph
+      const timelineChart = document.getElementById('timeline-chart');
+      const tooltip = document.getElementById('timeline-tooltip');
+      const timelineRows = [];
+
+      const parsedItems = [];
+      roleCards.forEach((card, index) => {
+        if (!card.id) card.id = `role-card-${index + 1}`;
+        const firstSpan = card.querySelector('.role-meta > span:first-child');
+        if (!firstSpan) return;
+
+        const rawText = firstSpan.textContent.trim();
+        const rangePart = rawText.split('(')[0].trim();
+        const parts = rangePart.split(/\s*-\s*/);
+        if (parts.length < 2) return;
+
+        const start = parseDateToken(parts[0]);
+        const end = parseDateToken(parts[1]);
+        if (!start || !end) return;
+
+        const heading = card.querySelector('h3');
+        const orgEl = card.querySelector('.org-name');
+        const fullTitle = heading ? heading.textContent.replace(/\s+/g, ' ').trim() : `Role ${index + 1}`;
+        const orgName = orgEl ? orgEl.textContent.replace(/\s+/g, ' ').trim() : '';
+        const roleTitle = fullTitle.split(' - ')[0].trim();
+
+        const startIdx = toMonthIndex(start);
+        // Add +1 month so inclusive end month is represented with proper width
+        const endIdx = Math.max(startIdx + 1, toMonthIndex(end) + 1);
+
+        parsedItems.push({
+          card,
+          cardId: card.id,
+          roleTitle,
+          orgName,
+          fullTitle,
+          rawText,
+          start,
+          end,
+          startIdx,
+          endIdx,
+          isPresent: end.isPresent,
+          categories: (card.getAttribute('data-category') || '').split(/[\s,]+/).filter(Boolean)
+        });
+      });
+
+      if (parsedItems.length > 0 && timelineChart) {
+        const minStartIdx = Math.min(...parsedItems.map((item) => item.startIdx));
+        const maxEndIdx = Math.max(...parsedItems.map((item) => item.endIdx));
+        const axisStartYear = Math.floor(minStartIdx / 12);
+        const axisEndYear = Math.ceil(maxEndYear(maxEndIdx));
+        const axisStartIdx = axisStartYear * 12;
+        const axisEndIdx = axisEndYear * 12;
+        const totalMonths = Math.max(1, axisEndIdx - axisStartIdx);
+
+        function maxEndYear(idx) {
+          return idx / 12;
+        }
+
+        // Axis row
+        const axisEl = document.createElement('div');
+        axisEl.className = 'timeline-axis';
+        const axisSpacer = document.createElement('div');
+        const axisTrack = document.createElement('div');
+        axisTrack.className = 'timeline-axis-track';
+
+        const yearStep = (axisEndYear - axisStartYear) > 10 ? 2 : 1;
+        for (let y = axisStartYear; y <= axisEndYear; y += yearStep) {
+          const tick = document.createElement('span');
+          tick.className = 'timeline-year-tick';
+          const pct = (((y * 12) - axisStartIdx) / totalMonths) * 100;
+          tick.style.left = `${pct}%`;
+          tick.textContent = y;
+          axisTrack.appendChild(tick);
+        }
+
+        axisEl.appendChild(axisSpacer);
+        axisEl.appendChild(axisTrack);
+        timelineChart.appendChild(axisEl);
+
+        // Rows container
+        const rowsContainer = document.createElement('div');
+        rowsContainer.className = 'timeline-rows';
+
+        parsedItems.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'timeline-row';
+          row.setAttribute('data-categories', item.categories.join(','));
+
+          const label = document.createElement('div');
+          label.className = 'timeline-label';
+          label.innerHTML = `<strong title="${item.roleTitle}">${item.orgName}</strong>`;
+
+          const track = document.createElement('div');
+          track.className = 'timeline-track';
+
+          // Subtle vertical year gridlines
+          for (let y = axisStartYear; y <= axisEndYear; y += yearStep) {
+            const line = document.createElement('div');
+            line.className = 'timeline-gridline';
+            line.style.left = `${(((y * 12) - axisStartIdx) / totalMonths) * 100}%`;
+            track.appendChild(line);
+          }
+
+          const leftPct = ((item.startIdx - axisStartIdx) / totalMonths) * 100;
+          const widthPct = ((item.endIdx - item.startIdx) / totalMonths) * 100;
+
+          const bar = document.createElement('button');
+          bar.type = 'button';
+          bar.className = `timeline-bar${item.isPresent ? ' is-present' : ''}`;
+          bar.style.left = `${leftPct}%`;
+          bar.style.width = `${widthPct}%`;
+
+          const endLabel = item.isPresent
+            ? `Present (${MONTH_NAMES[item.end.month]} ${item.end.year})`
+            : `${MONTH_NAMES[item.end.month]} ${item.end.year}`;
+          const startLabel = `${MONTH_NAMES[item.start.month]} ${item.start.year}`;
+          const tooltipHtml = `<strong>${item.roleTitle}</strong><br>${item.orgName}<br>${startLabel} – ${endLabel}`;
+
+          bar.setAttribute('aria-label', `${item.fullTitle}: ${startLabel} to ${endLabel}`);
+
+          const showTooltip = (evt) => {
+            tooltip.innerHTML = tooltipHtml;
+            tooltip.classList.add('visible');
+            tooltip.setAttribute('aria-hidden', 'false');
+            positionTooltip(evt, bar);
+          };
+
+          const hideTooltip = () => {
+            tooltip.classList.remove('visible');
+            tooltip.setAttribute('aria-hidden', 'true');
+          };
+
+          bar.addEventListener('mouseenter', showTooltip);
+          bar.addEventListener('mousemove', (evt) => positionTooltip(evt, bar));
+          bar.addEventListener('mouseleave', hideTooltip);
+          bar.addEventListener('focus', () => showTooltip(null));
+          bar.addEventListener('blur', hideTooltip);
+          bar.addEventListener('click', () => {
+            hideTooltip();
+            item.card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+
+          track.appendChild(bar);
+          row.appendChild(label);
+          row.appendChild(track);
+          rowsContainer.appendChild(row);
+          timelineRows.push({ row, categories: item.categories });
+        });
+
+        timelineChart.appendChild(rowsContainer);
+      }
+
+      function positionTooltip(evt, bar) {
+        const rect = bar.getBoundingClientRect();
+        const x = evt ? evt.clientX + 12 : rect.left + rect.width / 2;
+        const y = evt ? evt.clientY - 12 : rect.top - 8;
+        tooltip.style.left = `${Math.min(x, window.innerWidth - 290)}px`;
+        tooltip.style.top = `${Math.max(8, y - tooltip.offsetHeight)}px`;
+      }
+
+      // Experience category filter (synced with timeline)
+      const filterButtons = document.querySelectorAll('.filter-btn');
+      const filterStatus = document.getElementById('filter-status');
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filter = btn.getAttribute('data-filter');
+          let visibleCount = 0;
+
+          filterButtons.forEach((b) => {
+            b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+          });
+
+          roleCards.forEach((card) => {
+            const categories = (card.getAttribute('data-category') || '')
+              .split(/[\s,]+/)
+              .filter(Boolean);
+            const match = filter === 'all' || categories.includes(filter);
+            card.hidden = !match;
+            if (match) visibleCount++;
+          });
+
+          timelineRows.forEach(({ row, categories }) => {
+            const match = filter === 'all' || categories.includes(filter);
+            row.hidden = !match;
+          });
+
+          filterStatus.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'role' : 'roles'}`;
+        });
+      });
+
+      // Update aria-current on nav links when clicked
+      const navLinks = document.querySelectorAll('nav.primary-nav a');
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          navLinks.forEach((l) => l.removeAttribute('aria-current'));
+          link.setAttribute('aria-current', 'true');
+        });
+      });
+    })();
+  </script>
+</body>
+
+</html>
