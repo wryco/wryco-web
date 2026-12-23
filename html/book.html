@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WryEPUB — Deterministic EPUB Audio Reader</title>
+  <meta name="description"
+    content="Local, single-file EPUB reader with deterministic anchor-based Web Speech playback." />
+  <meta name="theme-color" content="#1e3a5f" />
+  <!-- Inline SVG App Icon -->
+  <link rel="icon" type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e3a5f'/%3E%3Cpath d='M18 14h20a8 8 0 0 1 8 8v28H24a6 6 0 0 0-6 6V14z' fill='%23fff'/%3E%3Ccircle cx='32' cy='31' r='6' fill='%231e3a5f'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg: #f8f9fa;
+      --surface: #ffffff;
+      --text: #1c1e21;
+      --muted: #525860;
+      --accent: #1e3a5f;
+      --accent-hover: #142842;
+      --accent-text: #ffffff;
+      --border: #d0d7de;
+      --highlight-bg: #fff3bf;
+      --highlight-border: #d97706;
+      --sentence-bg: #ffe066;
+      --error-bg: #fef2f2;
+      --error-text: #991b1b;
+      --error-border: #f87171;
+      --info-bg: #eff6ff;
+      --info-text: #1e40af;
+      --info-border: #93c5fd;
+      --font-reader: Georgia, "Times New Roman", serif;
+      --font-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --reader-size: 1.125rem;
+      --reader-line: 1.7;
+    }
+
+    [data-theme="dark"] {
+      --bg: #111317;
+      --surface: #1b1f26;
+      --text: #e6e9ef;
+      --muted: #9aa3b2;
+      --accent: #60a5fa;
+      --accent-hover: #3b82f6;
+      --accent-text: #0b1220;
+      --border: #2e3440;
+      --highlight-bg: #2a2411;
+      --highlight-border: #f59e0b;
+      --sentence-bg: #54420a;
+      --error-bg: #2d1215;
+      --error-text: #fca5a5;
+      --error-border: #991b1b;
+      --info-bg: #112240;
+      --info-text: #93c5fd;
+      --info-border: #1d4ed8;
+    }
+
+    [data-theme="contrast"] {
+      --bg: #000000;
+      --surface: #000000;
+      --text: #ffffff;
+      --muted: #e5e5e5;
+      --accent: #ffff00;
+      --accent-hover: #ffea00;
+      --accent-text: #000000;
+      --border: #ffffff;
+      --highlight-bg: #002b5c;
+      --highlight-border: #ffff00;
+      --sentence-bg: #ffff00;
+      --error-bg: #000000;
+      --error-text: #ff6b6b;
+      --error-border: #ff6b6b;
+      --info-bg: #000000;
+      --info-text: #00ffff;
+      --info-border: #00ffff;
+    }
+
+    [data-theme="contrast"] .sentence.active {
+      color: #000000;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-ui);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header.app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-row {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .controls-inline {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    button,
+    select,
+    input[type="range"] {
+      font-family: inherit;
+      font-size: 0.9rem;
+    }
+
+    button,
+    select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.38rem 0.65rem;
+      cursor: pointer;
+    }
+
+    button:hover:not(:disabled),
+    select:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .banner {
+      max-width: 1100px;
+      margin: 0.75rem auto 0;
+      padding: 0.65rem 0.9rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .banner.error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border-color: var(--error-border);
+    }
+
+    .banner.info {
+      background: var(--info-bg);
+      color: var(--info-text);
+      border-color: var(--info-border);
+    }
+
+    main.layout {
+      max-width: 1100px;
+      width: 100%;
+      margin: 1rem auto;
+      padding: 0 1rem 6rem;
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 1.25rem;
+      flex: 1;
+    }
+
+    @media (max-width: 820px) {
+      main.layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    aside.sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+    }
+
+    .card h2 {
+      margin: 0 0 0.6rem;
+      font-size: 0.95rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 8px;
+      padding: 1.25rem 0.75rem;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--info-bg);
+    }
+
+    .dropzone input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .toc-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 55vh;
+      overflow-y: auto;
+    }
+
+    .toc-list li {
+      margin: 0.15rem 0;
+    }
+
+    .toc-list button {
+      width: 100%;
+      text-align: left;
+      border: none;
+      background: transparent;
+      padding: 0.35rem 0.5rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+    }
+
+    .toc-list button.active {
+      background: var(--highlight-bg);
+      border-left: 3px solid var(--highlight-border);
+      font-weight: 600;
+    }
+
+    article.reader-surface {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.75rem 2rem;
+      font-family: var(--font-reader);
+      font-size: var(--reader-size);
+      line-height: var(--reader-line);
+      min-height: 60vh;
+    }
+
+    @media (max-width: 600px) {
+      article.reader-surface {
+        padding: 1.15rem;
+      }
+    }
+
+    .anchor-block {
+      position: relative;
+      padding: 0.35rem 0.55rem 0.35rem 0.65rem;
+      margin: 0.5rem 0;
+      border-left: 4px solid transparent;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .anchor-block:hover {
+      background: rgba(128, 128, 128, 0.08);
+    }
+
+    .anchor-block.active {
+      background: var(--highlight-bg);
+      border-left-color: var(--highlight-border);
+    }
+
+    .anchor-meta {
+      font-family: var(--font-ui);
+      font-size: 0.72rem;
+      color: var(--muted);
+      display: inline-flex;
+      gap: 0.4rem;
+      margin-left: 0.5rem;
+      vertical-align: middle;
+      opacity: 0;
+    }
+
+    .anchor-block:hover .anchor-meta,
+    .anchor-block.active .anchor-meta,
+    .anchor-block:focus-within .anchor-meta {
+      opacity: 1;
+    }
+
+    .anchor-link-btn {
+      font-size: 0.72rem;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+    }
+
+    .sentence.active {
+      background: var(--sentence-bg);
+      border-radius: 3px;
+    }
+
+    article.reader-surface img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 1rem auto;
+    }
+
+    .player-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+      z-index: 30;
+    }
+
+    .player-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .status-text {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="app-header" role="banner">
+    <div class="header-row">
+      <div class="brand">
+        <span aria-hidden="true">📘</span>
+        <span>WryEPUB</span>
+      </div>
+      <div class="controls-inline">
+        <label for="theme-select" class="sr-only">Theme</label>
+        <select id="theme-select" aria-label="Color theme">
+          <option value="light">Light Theme</option>
+          <option value="dark">Dark Theme</option>
+          <option value="contrast">High Contrast</option>
+        </select>
+
+        <label for="voice-select" class="sr-only">Speech voice</label>
+        <select id="voice-select" aria-label="Speech voice" style="max-width: 210px;">
+          <option value="">Default Voice</option>
+        </select>
+
+        <label for="rate-range" style="font-size:0.85rem;display:flex;align-items:center;gap:0.3rem;">
+          Rate <strong id="rate-value">1.0×</strong>
+          <input id="rate-range" type="range" min="0.5" max="2.5" step="0.1" value="1" aria-label="Playback rate" />
+        </label>
+
+        <label style="font-size:0.85rem;display:flex;align-items:center;gap:0.25rem;cursor:pointer;">
+          <input id="autoscroll-toggle" type="checkbox" checked />
+          Auto-scroll
+        </label>
+
+        <button id="copy-anchor-btn" type="button" disabled title="Copy URL with current anchor fragment">
+          Copy Anchor Link
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div id="env-banner" class="banner info" role="status" hidden></div>
+  <div id="deeplink-banner" class="banner info" role="status" hidden></div>
+  <div id="error-banner" class="banner error" role="alert" hidden></div>
+
+  <main class="layout" role="main">
+    <aside class="sidebar" aria-label="Book library and navigation">
+      <section class="card">
+        <h2>Load EPUB</h2>
+        <label id="dropzone" class="dropzone" for="epub-input">
+          <input id="epub-input" type="file" accept=".epub,application/epub+zip" />
+          <div><strong>Drop .epub here</strong> or click to browse</div>
+          <div style="font-size:0.8rem;color:var(--muted);margin-top:0.25rem;">
+            Local only • No uploads • Unencrypted EPUB 2/3
+          </div>
+        </label>
+        <div id="book-meta" style="margin-top:0.75rem;font-size:0.85rem;color:var(--muted);"></div>
+      </section>
+
+      <nav class="card" aria-label="Table of Contents">
+        <h2>Chapters</h2>
+        <ul id="toc-list" class="toc-list">
+          <li style="font-size:0.85rem;color:var(--muted);">No book loaded.</li>
+        </ul>
+      </nav>
+
+      <section class="card" style="font-size:0.8rem;color:var(--muted);">
+        <h2>Anchor & Shortcuts</h2>
+        <p style="margin:0 0 0.4rem;">
+          <strong>Segmentation rule:</strong> Blocks are assigned deterministic IDs
+          <code>ch-{spine}-b{block}</code>. Sentences use
+          <code>ch-{spine}-b{block}-s{sent}</code>, splitting on terminal
+          <code>. ! ?</code> while preserving common abbreviations (e.g., <code>Mr.</code>,
+          <code>Dr.</code>, <code>e.g.</code>, <code>i.e.</code>), ellipses (<code>...</code>),
+          and closing quotes.
+        </p>
+        <p style="margin:0;">
+          <strong>Keys:</strong> <code>Space</code> Play/Pause •
+          <code>←</code>/<code>→</code> Prev/Next block •
+          <code>[</code>/<code>]</code> Prev/Next chapter
+        </p>
+      </section>
+    </aside>
+
+    <article id="reader" class="reader-surface" aria-live="polite" aria-label="Book content">
+      <h1 style="font-family:var(--font-ui);font-size:1.5rem;margin-top:0;">Ready to Read</h1>
+      <p>
+        Upload a local, DRM-free <code>.epub</code> file to start deterministic, anchor-based
+        Web Speech playback. Clicking any paragraph or heading begins reading from that exact anchor.
+      </p>
+    </article>
+  </main>
+
+  <footer class="player-bar" role="region" aria-label="Audio playback controls">
+    <div class="player-inner">
+      <div class="controls-inline">
+        <button id="prev-ch-btn" type="button" disabled title="Previous chapter ([)">⏮ Ch</button>
+        <button id="prev-block-btn" type="button" disabled title="Previous block (←)">◀</button>
+        <button id="play-pause-btn" type="button" class="primary" disabled title="Play or Pause (Space)">▶ Play</button>
+        <button id="stop-btn" type="button" disabled title="Stop playback">⏹ Stop</button>
+        <button id="next-block-btn" type="button" disabled title="Next block (→)">▶</button>
+        <button id="next-ch-btn" type="button" disabled title="Next chapter (])">Ch ⏭</button>
+      </div>
+      <div id="player-status" class="status-text" role="status" aria-live="polite">Idle</div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // =====================================================================
+      // 1. PWA Runtime Manifest & Optional Service Worker
+      // =====================================================================
+      const envBanner = document.getElementById("env-banner");
+
+      function setupPWA() {
+        const iconSvg =
+          "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='36' fill='%231e3a5f'/%3E%3Cpath d='M52 44h62a24 24 0 0 1 24 24v80H68a16 16 0 0 0-16 16V44z' fill='%23fff'/%3E%3Ccircle cx='96' cy='94' r='18' fill='%231e3a5f'/%3E%3C/svg%3E";
+
+        const manifest = {
+          name: "WryEPUB Audio Reader",
+          short_name: "WryEPUB",
+          start_url: location.href.split("#")[0],
+          display: "standalone",
+          background_color: "#f8f9fa",
+          theme_color: "#1e3a5f",
+          icons: [{ src: iconSvg, sizes: "192x192", type: "image/svg+xml", purpose: "any" }]
+        };
+
+        try {
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          const manifestLink = document.createElement("link");
+          manifestLink.rel = "manifest";
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+          document.head.appendChild(manifestLink);
+        } catch {
+          // Non-fatal in restricted environments
+        }
+
+        if (location.protocol === "file:") {
+          showBanner(
+            envBanner,
+            "Opened via file:// — Service Workers and some PWA install prompts are disabled by browsers on file:// URLs. Reading, anchors, and Web Speech playback still work locally."
+          );
+          return;
+        }
+
+        if ("serviceWorker" in navigator && window.isSecureContext) {
+          const swCode = `
+            self.addEventListener('install', () => self.skipWaiting());
+            self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+            self.addEventListener('fetch', () => {});
+          `;
+          try {
+            const swUrl = URL.createObjectURL(new Blob([swCode], { type: "text/javascript" }));
+            navigator.serviceWorker.register(swUrl).catch(() => {
+              // Some browsers disallow Blob URL service workers; silently ignore
+            });
+          } catch {
+            // Ignored
+          }
+        }
+      }
+
+      // =====================================================================
+      // 2. Utilities: Banners, Persistence (localStorage + IndexedDB)
+      // =====================================================================
+      const errorBanner = document.getElementById("error-banner");
+      const deeplinkBanner = document.getElementById("deeplink-banner");
+
+      function showBanner(el, msg) {
+        if (!msg) {
+          el.hidden = true;
+          el.textContent = "";
+        } else {
+          el.textContent = msg;
+          el.hidden = false;
+        }
+      }
+
+      const PREFS_KEY = "wryepub_prefs_v1";
+      const defaultPrefs = {
+        theme: "light",
+        rate: 1.0,
+        voiceURI: "",
+        voiceName: "",
+        voiceLang: "",
+        autoScroll: true
+      };
+
+      function loadPrefs() {
+        try {
+          return { ...defaultPrefs, ...JSON.parse(localStorage.getItem(PREFS_KEY) || "{}") };
+        } catch {
+          return { ...defaultPrefs };
+        }
+      }
+
+      function savePrefs(partial) {
+        const next = { ...loadPrefs(), ...partial };
+        try {
+          localStorage.setItem(PREFS_KEY, JSON.stringify(next));
+        } catch {
+          // Ignore quota/privacy-mode errors
+        }
+      }
+
+      // IndexedDB for per-book reading positions keyed by SHA-256 fingerprint
+      const IDB_NAME = "WryEPUB_Bookmarks";
+      const IDB_STORE = "positions";
+
+      function openIDB() {
+        return new Promise((resolve, reject) => {
+          if (!("indexedDB" in window)) return reject(new Error("IndexedDB unavailable"));
+          const req = indexedDB.open(IDB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(IDB_STORE)) {
+              req.result.createObjectStore(IDB_STORE, { keyPath: "bookId" });
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveBookmark(bookId, spineIndex, anchorId, snippet) {
+        try {
+          const db = await openIDB();
+          const tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put({
+            bookId,
+            spineIndex,
+            anchorId,
+            snippet: (snippet || "").slice(0, 120),
+            updatedAt: Date.now()
+          });
+        } catch {
+          // Non-fatal
+        }
+      }
+
+      async function loadBookmark(bookId) {
+        try {
+          const db = await openIDB();
+          return new Promise((resolve) => {
+            const tx = db.transaction(IDB_STORE, "readonly");
+            const req = tx.objectStore(IDB_STORE).get(bookId);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => resolve(null);
+          });
+        } catch {
+          return null;
+        }
+      }
+
+      async function sha256Hex(buffer) {
+        if (window.crypto && crypto.subtle) {
+          const hash = await crypto.subtle.digest("SHA-256", buffer);
+          return Array.from(new Uint8Array(hash))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        }
+        // Fallback lightweight fingerprint
+        const view = new Uint8Array(buffer);
+        let h = 2166136261;
+        for (let i = 0; i < Math.min(view.length, 65536); i++) {
+          h ^= view[i];
+          h = Math.imul(h, 16777619);
+        }
+        return `fnv-${(h >>> 0).toString(16)}-${buffer.byteLength}`;
+      }
+
+      // =====================================================================
+      // 3. Minimal Native ZIP Reader (Store + Deflate via DecompressionStream)
+      // =====================================================================
+      class ZipArchive {
+        constructor(arrayBuffer) {
+          this.buffer = arrayBuffer;
+          this.bytes = new Uint8Array(arrayBuffer);
+          this.view = new DataView(arrayBuffer);
+          this.entries = new Map();
+          this._parseCentralDirectory();
+        }
+
+        _parseCentralDirectory() {
+          const bytes = this.bytes;
+          const view = this.view;
+          const len = bytes.length;
+
+          // Locate End of Central Directory (0x06054b50)
+          const minOffset = Math.max(0, len - 65557);
+          let eocdOffset = -1;
+          for (let i = len - 22; i >= minOffset; i--) {
+            if (view.getUint32(i, true) === 0x06054b50) {
+              eocdOffset = i;
+              break;
+            }
+          }
+          if (eocdOffset === -1) {
+            throw new Error("Invalid EPUB: End of Central Directory record not found (corrupt or non-ZIP file).");
+          }
+
+          const totalEntries = view.getUint16(eocdOffset + 10, true);
+          const cdSize = view.getUint32(eocdOffset + 12, true);
+          const cdOffset = view.getUint32(eocdOffset + 16, true);
+
+          if (totalEntries === 0xffff || cdSize === 0xffffffff || cdOffset === 0xffffffff) {
+            throw new Error("Unsupported archive: ZIP64 format is not supported by this reader.");
+          }
+
+          const decoder = new TextDecoder("utf-8");
+          let ptr = cdOffset;
+
+          for (let i = 0; i < totalEntries; i++) {
+            if (ptr + 46 > len || view.getUint32(ptr, true) !== 0x02014b50) {
+              throw new Error("Corrupt ZIP archive: Invalid Central Directory header.");
+            }
+            const flags = view.getUint16(ptr + 8, true);
+            const method = view.getUint16(ptr + 10, true);
+            const compSize = view.getUint32(ptr + 20, true);
+            const uncompSize = view.getUint32(ptr + 24, true);
+            const nameLen = view.getUint16(ptr + 28, true);
+            const extraLen = view.getUint16(ptr + 30, true);
+            const commentLen = view.getUint16(ptr + 32, true);
+            const localOffset = view.getUint32(ptr + 42, true);
+
+            if (flags & 0x0001) {
+              throw new Error("Encrypted/DRM-protected archive detected (ZIPCrypto/AES flag set).");
+            }
+            if (compSize === 0xffffffff || uncompSize === 0xffffffff || localOffset === 0xffffffff) {
+              throw new Error("Unsupported archive: ZIP64 entry detected.");
+            }
+
+            const rawName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+            const normalizedName = rawName.replace(/\\/g, "/");
+
+            if (this.entries.has(normalizedName)) {
+              throw new Error(`Duplicate/ambiguous ZIP entry detected: "${normalizedName}".`);
+            }
+
+            this.entries.set(normalizedName, {
+              name: normalizedName,
+              method,
+              compSize,
+              uncompSize,
+              localOffset
+            });
+
+            ptr += 46 + nameLen + extraLen + commentLen;
+          }
+        }
+
+        has(name) {
+          return this.entries.has(name);
+        }
+
+        async getBytes(name) {
+          const entry = this.entries.get(name);
+          if (!entry) throw new Error(`Missing required EPUB entry: ${name}`);
+
+          const view = this.view;
+          const off = entry.localOffset;
+          if (view.getUint32(off, true) !== 0x04034b50) {
+            throw new Error(`Corrupt local file header for ${name}`);
+          }
+          const flags = view.getUint16(off + 6, true);
+          if (flags & 0x0001) {
+            throw new Error(`Encrypted entry detected: ${name}`);
+          }
+          const nameLen = view.getUint16(off + 26, true);
+          const extraLen = view.getUint16(off + 28, true);
+          const dataStart = off + 30 + nameLen + extraLen;
+          const compressed = this.bytes.subarray(dataStart, dataStart + entry.compSize);
+
+          if (entry.method === 0) {
+            return compressed;
+          }
+          if (entry.method === 8) {
+            if (typeof DecompressionStream === "undefined") {
+              throw new Error("Your browser does not support DecompressionStream('deflate-raw').");
+            }
+            const ds = new DecompressionStream("deflate-raw");
+            const stream = new Blob([compressed]).stream().pipeThrough(ds);
+            const ab = await new Response(stream).arrayBuffer();
+            return new Uint8Array(ab);
+          }
+          throw new Error(`Unsupported ZIP compression method (${entry.method}) for ${name}.`);
+        }
+
+        async getText(name) {
+          const bytes = await this.getBytes(name);
+          return new TextDecoder("utf-8").decode(bytes);
+        }
+      }
+
+      // =====================================================================
+      // 4. Path Resolution, EPUB Parsing & Sanitization
+      // =====================================================================
+      function resolveZipPath(baseDir, relHref) {
+        if (!relHref) return "";
+        const cleanHref = decodeURIComponent(relHref.split("#")[0].split("?")[0]).replace(/\\/g, "/");
+        if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(cleanHref)) {
+          throw new Error(`Blocked external/scheme-prefixed URI in EPUB: ${relHref}`);
+        }
+        const combined = (baseDir ? baseDir + "/" : "") + cleanHref;
+        const parts = combined.split("/");
+        const out = [];
+        for (const p of parts) {
+          if (!p || p === ".") continue;
+          if (p === "..") {
+            if (out.length === 0) {
+              throw new Error(`Path traversal rejected in EPUB manifest: ${relHref}`);
+            }
+            out.pop();
+          } else {
+            out.push(p);
+          }
+        }
+        return out.join("/");
+      }
+
+      function dirname(path) {
+        const idx = path.lastIndexOf("/");
+        return idx === -1 ? "" : path.slice(0, idx);
+      }
+
+      // Sentence segmentation rule:
+      // Splits on . ! ? (optionally followed by closing quotes/brackets) + whitespace,
+      // while avoiding splits after common abbreviations and ellipses.
+      const ABBREVS = /\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|Fig|Ch|No)\.\s*$/i;
+
+      function splitSentences(text) {
+        const trimmed = text.replace(/\s+/g, " ").trim();
+        if (!trimmed) return [];
+        const raw = [];
+        let start = 0;
+        const regex = /([.!?]+["'”’)\]]*)(\s+)/g;
+        let match;
+        while ((match = regex.exec(trimmed)) !== null) {
+          const endIdx = match.index + match[1].length;
+          const candidate = trimmed.slice(start, endIdx);
+          if (/\.\.\.$/.test(candidate) || ABBREVS.test(candidate)) {
+            continue;
+          }
+          raw.push(candidate.trim());
+          start = endIdx + match[2].length;
+        }
+        if (start < trimmed.length) {
+          raw.push(trimmed.slice(start).trim());
+        }
+        return raw.filter(Boolean);
+      }
+
+      // =====================================================================
+      // 5. Application State
+      // =====================================================================
+      const state = {
+        bookId: null,
+        title: "",
+        author: "",
+        zip: null,
+        opfDir: "",
+        manifest: new Map(), // id -> { id, href, path, mediaType, properties }
+        spine: [],           // [{ id, path, title }]
+        toc: [],             // [{ label, path, spineIndex }]
+        currentSpineIdx: 0,
+        blobUrls: [],
+        pendingHash: location.hash ? location.hash.slice(1) : "",
+        blocks: [],          // [{ id, el, sentences: [{ id, el, text }] }]
+        activeBlockIdx: 0,
+        activeSentIdx: 0,
+        isPlaying: false,
+        isPaused: false,
+        utteranceToken: 0,
+        watchdogTimer: null,
+        voices: []
+      };
+
+      const readerEl = document.getElementById("reader");
+      const tocListEl = document.getElementById("toc-list");
+      const bookMetaEl = document.getElementById("book-meta");
+      const statusEl = document.getElementById("player-status");
+
+      const playPauseBtn = document.getElementById("play-pause-btn");
+      const stopBtn = document.getElementById("stop-btn");
+      const prevBlockBtn = document.getElementById("prev-block-btn");
+      const nextBlockBtn = document.getElementById("next-block-btn");
+      const prevChBtn = document.getElementById("prev-ch-btn");
+      const nextChBtn = document.getElementById("next-ch-btn");
+      const copyAnchorBtn = document.getElementById("copy-anchor-btn");
+
+      function revokeBookBlobs() {
+        for (const url of state.blobUrls) {
+          URL.revokeObjectURL(url);
+        }
+        state.blobUrls = [];
+      }
+
+      function updateControlsEnabled(hasBook) {
+        playPauseBtn.disabled = !hasBook;
+        stopBtn.disabled = !hasBook;
+        prevBlockBtn.disabled = !hasBook;
+        nextBlockBtn.disabled = !hasBook;
+        prevChBtn.disabled = !hasBook;
+        nextChBtn.disabled = !hasBook;
+        copyAnchorBtn.disabled = !hasBook;
+      }
+
+      // =====================================================================
+      // 6. EPUB Loading
+      // =====================================================================
+      async function loadEPUBFile(file) {
+        showBanner(errorBanner, "");
+        if (!file) return;
+        const lower = file.name.toLowerCase();
+        if (!lower.endsWith(".epub") && file.type !== "application/epub+zip") {
+          showBanner(errorBanner, `Invalid file "${file.name}". Please select a .epub file.`);
+          return;
+        }
+
+        stopSpeech();
+        revokeBookBlobs();
+
+        try {
+          const ab = await file.arrayBuffer();
+          const zip = new ZipArchive(ab);
+
+          if (zip.has("META-INF/encryption.xml")) {
+            const encXml = await zip.getText("META-INF/encryption.xml");
+            if (/EncryptedData|CipherValue/i.test(encXml)) {
+              throw new Error("DRM / Encrypted EPUB detected (META-INF/encryption.xml contains encrypted content).");
+            }
+          }
+
+          if (!zip.has("META-INF/container.xml")) {
+            throw new Error("Invalid EPUB: Missing META-INF/container.xml.");
+          }
+
+          const parser = new DOMParser();
+          const containerDoc = parser.parseFromString(await zip.getText("META-INF/container.xml"), "application/xml");
+          const rootfileEl = containerDoc.querySelector("rootfile");
+          if (!rootfileEl || !rootfileEl.getAttribute("full-path")) {
+            throw new Error("Invalid EPUB: container.xml does not specify a rootfile OPF path.");
+          }
+
+          const opfPath = resolveZipPath("", rootfileEl.getAttribute("full-path"));
+          const opfDir = dirname(opfPath);
+          const opfDoc = parser.parseFromString(await zip.getText(opfPath), "application/xml");
+
+          const titleEl = opfDoc.getElementsByTagNameNS("*", "title")[0];
+          const creatorEl = opfDoc.getElementsByTagNameNS("*", "creator")[0];
+          const title = titleEl ? titleEl.textContent.trim() : file.name;
+          const author = creatorEl ? creatorEl.textContent.trim() : "Unknown author";
+
+          const manifest = new Map();
+          const itemEls = opfDoc.querySelectorAll("manifest > item");
+          for (const item of itemEls) {
+            const id = item.getAttribute("id");
+            const href = item.getAttribute("href");
+            const mediaType = item.getAttribute("media-type") || "";
+            const properties = item.getAttribute("properties") || "";
+            if (!id || !href) continue;
+            if (manifest.has(id)) {
+              throw new Error(`Duplicate manifest id "${id}" in OPF.`);
+            }
+            const resolved = resolveZipPath(opfDir, href);
+            manifest.set(id, { id, href, path: resolved, mediaType, properties });
+          }
+
+          const spine = [];
+          const itemrefs = opfDoc.querySelectorAll("spine > itemref");
+          for (const ref of itemrefs) {
+            const idref = ref.getAttribute("idref");
+            const entry = manifest.get(idref);
+            if (!entry) continue;
+            spine.push({ id: idref, path: entry.path, title: `Chapter ${spine.length + 1}` });
+          }
+          if (spine.length === 0) {
+            throw new Error("Invalid EPUB: No readable spine items found.");
+          }
+
+          // Parse TOC (prefer EPUB3 nav, fallback to NCX)
+          const toc = await parseTOC(zip, manifest, opfDoc, spine);
+
+          const bookId = await sha256Hex(ab);
+          state.bookId = bookId;
+          state.title = title;
+          state.author = author;
+          state.zip = zip;
+          state.opfDir = opfDir;
+          state.manifest = manifest;
+          state.spine = spine;
+          state.toc = toc;
+
+          bookMetaEl.innerHTML = `<strong>${escapeHtml(title)}</strong><br/><span>${escapeHtml(author)}</span><br/><span>${spine.length} spine items</span>`;
+          renderTOC();
+          updateControlsEnabled(true);
+
+          // Determine initial anchor: deep-link > saved bookmark > start
+          let targetSpine = 0;
+          let targetAnchor = null;
+          let snippetFallback = null;
+
+          if (state.pendingHash) {
+            const parsed = parseAnchorId(state.pendingHash);
+            if (parsed && parsed.spineIdx < spine.length) {
+              targetSpine = parsed.spineIdx;
+              targetAnchor = state.pendingHash;
+              showBanner(deeplinkBanner, "");
+            } else {
+              showBanner(deeplinkBanner, `Deep link #${state.pendingHash} does not match this EPUB.`);
+            }
+            state.pendingHash = "";
+          } else {
+            const saved = await loadBookmark(bookId);
+            if (saved && saved.spineIndex < spine.length) {
+              targetSpine = saved.spineIndex;
+              targetAnchor = saved.anchorId;
+              snippetFallback = saved.snippet;
+            }
+          }
+
+          await renderChapter(targetSpine, targetAnchor, false, snippetFallback);
+        } catch (err) {
+          showBanner(errorBanner, err && err.message ? err.message : String(err));
+          updateControlsEnabled(false);
+        }
+      }
+
+      async function parseTOC(zip, manifest, opfDoc, spine) {
+        const pathToSpine = new Map();
+        spine.forEach((s, i) => pathToSpine.set(s.path, i));
+        const parser = new DOMParser();
+        const toc = [];
+
+        // EPUB3 nav
+        const navItem = Array.from(manifest.values()).find((m) =>
+          m.properties.split(/\s+/).includes("nav")
+        );
+        if (navItem && zip.has(navItem.path)) {
+          const navDoc = parser.parseFromString(await zip.getText(navItem.path), "application/xhtml+xml");
+          const navDir = dirname(navItem.path);
+          const links = navDoc.querySelectorAll("nav a[href]");
+          for (const a of links) {
+            try {
+              const p = resolveZipPath(navDir, a.getAttribute("href"));
+              if (pathToSpine.has(p)) {
+                toc.push({ label: a.textContent.trim() || "Section", path: p, spineIndex: pathToSpine.get(p) });
+              }
+            } catch {
+              // Skip invalid TOC href
+            }
+          }
+          if (toc.length > 0) return toc;
+        }
+
+        // EPUB2 NCX fallback
+        const spineEl = opfDoc.querySelector("spine");
+        const ncxId = spineEl ? spineEl.getAttribute("toc") : null;
+        const ncxItem = ncxId ? manifest.get(ncxId) : null;
+        if (ncxItem && zip.has(ncxItem.path)) {
+          const ncxDoc = parser.parseFromString(await zip.getText(ncxItem.path), "application/xml");
+          const ncxDir = dirname(ncxItem.path);
+          const points = ncxDoc.querySelectorAll("navPoint");
+          for (const pt of points) {
+            const labelEl = pt.querySelector("navLabel > text");
+            const contentEl = pt.querySelector("content");
+            if (!contentEl) continue;
+            try {
+              const p = resolveZipPath(ncxDir, contentEl.getAttribute("src"));
+              if (pathToSpine.has(p)) {
+                toc.push({
+                  label: labelEl ? labelEl.textContent.trim() : "Section",
+                  path: p,
+                  spineIndex: pathToSpine.get(p)
+                });
+              }
+            } catch {
+              // Skip
+            }
+          }
+          if (toc.length > 0) return toc;
+        }
+
+        return spine.map((s, i) => ({ label: `Chapter ${i + 1}`, path: s.path, spineIndex: i }));
+      }
+
+      function renderTOC() {
+        tocListEl.innerHTML = "";
+        state.toc.forEach((item) => {
+          const li = document.createElement("li");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = item.label;
+          btn.dataset.spineIndex = String(item.spineIndex);
+          if (item.spineIndex === state.currentSpineIdx) btn.classList.add("active");
+          btn.addEventListener("click", () => {
+            const wasPlaying = state.isPlaying && !state.isPaused;
+            stopSpeech();
+            renderChapter(item.spineIndex, `ch-${item.spineIndex}-b0`, true).then(() => {
+              if (wasPlaying) playFrom(0, 0);
+            });
+          });
+          li.appendChild(btn);
+          tocListEl.appendChild(li);
+        });
+      }
+
+      function parseAnchorId(id) {
+        const m = /^ch-(\d+)(?:-b(\d+)(?:-s(\d+))?)?$/.exec(id || "");
+        if (!m) return null;
+        return {
+          spineIdx: Number(m[1]),
+          blockIdx: m[2] !== undefined ? Number(m[2]) : 0,
+          sentIdx: m[3] !== undefined ? Number(m[3]) : 0
+        };
+      }
+
+      // =====================================================================
+      // 7. Rendering & Sanitization
+      // =====================================================================
+      async function renderChapter(spineIdx, targetAnchorId = null, pushHistory = false, snippetFallback = null) {
+        if (spineIdx < 0 || spineIdx >= state.spine.length) return;
+        revokeBookBlobs();
+        state.currentSpineIdx = spineIdx;
+        state.blocks = [];
+        state.activeBlockIdx = 0;
+        state.activeSentIdx = 0;
+
+        const spineEntry = state.spine[spineIdx];
+        const rawXhtml = await state.zip.getText(spineEntry.path);
+        const chapterDir = dirname(spineEntry.path);
+
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(rawXhtml, "application/xhtml+xml");
+        const body = doc.body || doc.documentElement;
+
+        // Strip dangerous elements & stylesheets so EPUB CSS cannot break UI/contrast
+        const forbidden = body.querySelectorAll("script, iframe, object, embed, style, link, meta, form");
+        forbidden.forEach((el) => el.remove());
+
+        // Strip inline event handlers, style attributes, and unsafe URIs
+        const allEls = body.querySelectorAll("*");
+        for (const el of allEls) {
+          for (const attr of Array.from(el.attributes)) {
+            const name = attr.name.toLowerCase();
+            const val = (attr.value || "").trim().toLowerCase();
+            if (name.startsWith("on") || name === "style") {
+              el.removeAttribute(attr.name);
+            } else if ((name === "href" || name === "src" || name === "xlink:href") && (val.startsWith("javascript:") || val.startsWith("data:") || val.startsWith("http:") || val.startsWith("https:"))) {
+              el.removeAttribute(attr.name);
+            }
+          }
+        }
+
+        // Rewrite relative images to scoped Blob URLs
+        const imgs = body.querySelectorAll("img");
+        for (const img of imgs) {
+          const src = img.getAttribute("src");
+          if (!src) continue;
+          try {
+            const imgPath = resolveZipPath(chapterDir, src);
+            if (state.zip.has(imgPath)) {
+              const bytes = await state.zip.getBytes(imgPath);
+              const blob = new Blob([bytes]);
+              const url = URL.createObjectURL(blob);
+              state.blobUrls.push(url);
+              img.setAttribute("src", url);
+            } else {
+              img.removeAttribute("src");
+            }
+          } catch {
+            img.removeAttribute("src");
+          }
+        }
+
+        // Render readable blocks with deterministic anchor IDs
+        readerEl.innerHTML = "";
+        const frag = document.createDocumentFragment();
+        const blockNodes = body.querySelectorAll("h1, h2, h3, h4, h5, h6, p, li, blockquote, pre");
+        const candidates = blockNodes.length > 0 ? Array.from(blockNodes) : [body];
+
+        let bIdx = 0;
+        for (const node of candidates) {
+          const text = (node.textContent || "").replace(/\s+/g, " ").trim();
+          const hasImg = node.querySelector("img");
+          if (!text && !hasImg) continue;
+
+          const blockId = `ch-${spineIdx}-b${bIdx}`;
+          const wrapper = document.createElement(node.tagName.toLowerCase().match(/^h[1-6]$/) ? node.tagName.toLowerCase() : "p");
+          wrapper.id = blockId;
+          wrapper.className = "anchor-block";
+          wrapper.dataset.blockIndex = String(bIdx);
+
+          if (hasImg && !text) {
+            wrapper.appendChild(hasImg.cloneNode(true));
+          }
+
+          const sentences = splitSentences(text);
+          const sentRecords = [];
+          sentences.forEach((sText, sIdx) => {
+            const span = document.createElement("span");
+            span.id = `${blockId}-s${sIdx}`;
+            span.className = "sentence";
+            span.textContent = sText + (sIdx < sentences.length - 1 ? " " : "");
+            wrapper.appendChild(span);
+            sentRecords.push({ id: span.id, el: span, text: sText });
+          });
+
+          // Inline anchor copy button
+          const meta = document.createElement("span");
+          meta.className = "anchor-meta";
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "anchor-link-btn";
+          copyBtn.textContent = "#";
+          copyBtn.title = `Copy link to ${blockId}`;
+          copyBtn.setAttribute("aria-label", `Copy link to anchor ${blockId}`);
+          copyBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            copyAnchorUrl(blockId);
+          });
+          meta.appendChild(copyBtn);
+          wrapper.appendChild(meta);
+
+          const capturedBlockIdx = bIdx;
+          wrapper.addEventListener("click", () => {
+            setActivePosition(capturedBlockIdx, 0, true);
+            playFrom(capturedBlockIdx, 0);
+          });
+
+          state.blocks.push({ id: blockId, el: wrapper, sentences: sentRecords });
+          frag.appendChild(wrapper);
+          bIdx++;
+        }
+
+        readerEl.appendChild(frag);
+        renderTOC();
+
+        // Jump to requested anchor or snippet fallback
+        let jumpBlock = 0;
+        let jumpSent = 0;
+        if (targetAnchorId) {
+          const parsed = parseAnchorId(targetAnchorId);
+          if (parsed && parsed.spineIdx === spineIdx && parsed.blockIdx < state.blocks.length) {
+            jumpBlock = parsed.blockIdx;
+            jumpSent = Math.min(parsed.sentIdx, Math.max(0, state.blocks[jumpBlock].sentences.length - 1));
+          } else if (snippetFallback) {
+            const matchIdx = state.blocks.findIndex((b) =>
+              b.el.textContent.includes(snippetFallback.slice(0, 40))
+            );
+            if (matchIdx !== -1) jumpBlock = matchIdx;
+          }
+        }
+
+        setActivePosition(jumpBlock, jumpSent, pushHistory);
+      }
+
+      function setActivePosition(blockIdx, sentIdx, pushHistory = false) {
+        if (state.blocks.length === 0) return;
+        blockIdx = Math.max(0, Math.min(blockIdx, state.blocks.length - 1));
+        const block = state.blocks[blockIdx];
+        sentIdx = Math.max(0, Math.min(sentIdx, Math.max(0, block.sentences.length - 1)));
+
+        readerEl.querySelectorAll(".anchor-block.active, .sentence.active").forEach((el) => el.classList.remove("active"));
+
+        block.el.classList.add("active");
+        const sent = block.sentences[sentIdx];
+        if (sent) sent.el.classList.add("active");
+
+        state.activeBlockIdx = blockIdx;
+        state.activeSentIdx = sentIdx;
+
+        const anchorId = sent ? sent.id : block.id;
+        const hash = `#${anchorId}`;
+        if (pushHistory) {
+          history.pushState({ anchorId }, "", hash);
+        } else {
+          history.replaceState({ anchorId }, "", hash);
+        }
+
+        if (document.getElementById("autoscroll-toggle").checked) {
+          const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          (sent ? sent.el : block.el).scrollIntoView({
+            behavior: reduced ? "auto" : "smooth",
+            block: "center"
+          });
+        }
+
+        if (state.bookId) {
+          saveBookmark(state.bookId, state.currentSpineIdx, anchorId, sent ? sent.text : block.el.textContent);
+        }
+
+        statusEl.textContent = `Ch ${state.currentSpineIdx + 1}/${state.spine.length} • ${anchorId}`;
+      }
+
+      // =====================================================================
+      // 8. Web Speech API Engine + Watchdog + Utterance Tokens
+      // =====================================================================
+      const voiceSelect = document.getElementById("voice-select");
+
+      function populateVoices() {
+        if (!("speechSynthesis" in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        state.voices = voices;
+        const prefs = loadPrefs();
+        voiceSelect.innerHTML = `<option value="">Default Voice</option>`;
+        voices.forEach((v) => {
+          const opt = document.createElement("option");
+          opt.value = v.voiceURI;
+          opt.textContent = `${v.name} (${v.lang})`;
+          voiceSelect.appendChild(opt);
+        });
+
+        // Match saved voiceURI or fallback to name+lang
+        let matched = voices.find((v) => v.voiceURI === prefs.voiceURI);
+        if (!matched && prefs.voiceName && prefs.voiceLang) {
+          matched = voices.find((v) => v.name === prefs.voiceName && v.lang === prefs.voiceLang);
+        }
+        if (matched) voiceSelect.value = matched.voiceURI;
+      }
+
+      if ("speechSynthesis" in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      } else {
+        showBanner(errorBanner, "Your browser does not support the Web Speech API (speechSynthesis).");
+      }
+
+      function clearWatchdog() {
+        if (state.watchdogTimer) {
+          clearTimeout(state.watchdogTimer);
+          state.watchdogTimer = null;
+        }
+      }
+
+      function stopSpeech() {
+        state.utteranceToken++;
+        clearWatchdog();
+        state.isPlaying = false;
+        state.isPaused = false;
+        if ("speechSynthesis" in window) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch {
+            // Ignored
+          }
+        }
+        playPauseBtn.textContent = "▶ Play";
+      }
+
+      function playFrom(blockIdx, sentIdx) {
+        if (!("speechSynthesis" in window) || state.blocks.length === 0) return;
+        stopSpeech();
+        state.isPlaying = true;
+        state.isPaused = false;
+        playPauseBtn.textContent = "⏸ Pause";
+        speakCurrent(blockIdx, sentIdx);
+      }
+
+      function speakCurrent(blockIdx, sentIdx) {
+        if (!state.isPlaying || state.isPaused) return;
+        if (blockIdx >= state.blocks.length) {
+          // Auto-advance to next spine item
+          if (state.currentSpineIdx + 1 < state.spine.length) {
+            renderChapter(state.currentSpineIdx + 1, null, false).then(() => {
+              if (state.isPlaying && !state.isPaused) speakCurrent(0, 0);
+            });
+          } else {
+            stopSpeech();
+            statusEl.textContent = "Finished book.";
+          }
+          return;
+        }
+
+        const block = state.blocks[blockIdx];
+        if (!block.sentences || block.sentences.length === 0 || sentIdx >= block.sentences.length) {
+          speakCurrent(blockIdx + 1, 0);
+          return;
+        }
+
+        setActivePosition(blockIdx, sentIdx, false);
+        const sent = block.sentences[sentIdx];
+        const token = ++state.utteranceToken;
+        const prefs = loadPrefs();
+        const utt = new SpeechSynthesisUtterance(sent.text);
+        utt.rate = prefs.rate || 1.0;
+
+        const chosen = state.voices.find((v) => v.voiceURI === voiceSelect.value);
+        if (chosen) utt.voice = chosen;
+
+        // Watchdog for dropped onend events (e.g., long utterances on desktop browsers)
+        const estimatedMs = Math.max(8000, sent.text.length * 90);
+        clearWatchdog();
+        state.watchdogTimer = setTimeout(() => {
+          if (token === state.utteranceToken && state.isPlaying && !state.isPaused) {
+            speakCurrent(blockIdx, sentIdx + 1);
+          }
+        }, estimatedMs);
+
+        utt.onend = () => {
+          if (token !== state.utteranceToken) return;
+          clearWatchdog();
+          if (state.isPlaying && !state.isPaused) {
+            speakCurrent(blockIdx, sentIdx + 1);
+          }
+        };
+
+        utt.onerror = () => {
+          if (token !== state.utteranceToken) return;
+          clearWatchdog();
+          if (state.isPlaying && !state.isPaused) {
+            speakCurrent(blockIdx, sentIdx + 1);
+          }
+        };
+
+        try {
+          window.speechSynthesis.speak(utt);
+        } catch {
+          clearWatchdog();
+          stopSpeech();
+        }
+      }
+
+      // =====================================================================
+      // 9. UI Events, Keyboard Shortcuts, Deep-Link & Copy Link
+      // =====================================================================
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, (c) => ({
+          "&": "&",
+          "<": "<",
+          ">": ">",
+          '"': "\"",
+          "'": "'",
+        }[c]));
+      }
+
+      function copyAnchorUrl(anchorId) {
+        const url = `${location.href.split("#")[0]}#${anchorId}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => {
+            statusEl.textContent = `Copied anchor link: #${anchorId}`;
+          });
+        } else {
+          prompt("Copy anchor link:", url);
+        }
+      }
+
+      playPauseBtn.addEventListener("click", () => {
+        if (!state.isPlaying) {
+          playFrom(state.activeBlockIdx, state.activeSentIdx);
+        } else if (state.isPaused) {
+          state.isPaused = false;
+          playPauseBtn.textContent = "⏸ Pause";
+          window.speechSynthesis.resume();
+        } else {
+          state.isPaused = true;
+          playPauseBtn.textContent = "▶ Resume";
+          window.speechSynthesis.pause();
+        }
+      });
+
+      stopBtn.addEventListener("click", () => stopSpeech());
+      prevBlockBtn.addEventListener("click", () => playFrom(Math.max(0, state.activeBlockIdx - 1), 0));
+      nextBlockBtn.addEventListener("click", () => playFrom(Math.min(state.blocks.length - 1, state.activeBlockIdx + 1), 0));
+      prevChBtn.addEventListener("click", () => {
+        if (state.currentSpineIdx > 0) renderChapter(state.currentSpineIdx - 1, null, true);
+      });
+      nextChBtn.addEventListener("click", () => {
+        if (state.currentSpineIdx + 1 < state.spine.length) renderChapter(state.currentSpineIdx + 1, null, true);
+      });
+      copyAnchorBtn.addEventListener("click", () => {
+        const block = state.blocks[state.activeBlockIdx];
+        if (block) copyAnchorUrl(block.id);
+      });
+
+      const themeSelect = document.getElementById("theme-select");
+      themeSelect.addEventListener("change", () => {
+        document.documentElement.dataset.theme = themeSelect.value;
+        savePrefs({ theme: themeSelect.value });
+      });
+
+      const rateRange = document.getElementById("rate-range");
+      const rateValue = document.getElementById("rate-value");
+      rateRange.addEventListener("input", () => {
+        const r = Number(rateRange.value);
+        rateValue.textContent = `${r.toFixed(1)}×`;
+        savePrefs({ rate: r });
+      });
+
+      voiceSelect.addEventListener("change", () => {
+        const v = state.voices.find((x) => x.voiceURI === voiceSelect.value);
+        savePrefs({
+          voiceURI: v ? v.voiceURI : "",
+          voiceName: v ? v.name : "",
+          voiceLang: v ? v.lang : ""
+        });
+      });
+
+      const autoScrollToggle = document.getElementById("autoscroll-toggle");
+      autoScrollToggle.addEventListener("change", () => savePrefs({ autoScroll: autoScrollToggle.checked }));
+
+      // File input & Drag-and-drop
+      const fileInput = document.getElementById("epub-input");
+      const dropzone = document.getElementById("dropzone");
+      fileInput.addEventListener("change", (e) => loadEPUBFile(e.target.files[0]));
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("dragover");
+      });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        loadEPUBFile(e.dataTransfer.files[0]);
+      });
+
+      // Keyboard shortcuts (ignoring form controls)
+      window.addEventListener("keydown", (e) => {
+        const tag = (e.target.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "select" || tag === "textarea" || state.blocks.length === 0) return;
+        if (e.code === "Space") {
+          e.preventDefault();
+          playPauseBtn.click();
+        } else if (e.key === "ArrowLeft") {
+          prevBlockBtn.click();
+        } else if (e.key === "ArrowRight") {
+          nextBlockBtn.click();
+        } else if (e.key === "[") {
+          prevChBtn.click();
+        } else if (e.key === "]") {
+          nextChBtn.click();
+        }
+      });
+
+      // Hashchange handling for explicit anchor navigation
+      window.addEventListener("hashchange", () => {
+        const h = location.hash.slice(1);
+        if (!state.zip) {
+          state.pendingHash = h;
+          showBanner(deeplinkBanner, `Load the EPUB to jump to anchor #${h}`);
+          return;
+        }
+        const parsed = parseAnchorId(h);
+        if (parsed && parsed.spineIdx < state.spine.length) {
+          if (parsed.spineIdx !== state.currentSpineIdx) {
+            renderChapter(parsed.spineIdx, h, false);
+          } else {
+            setActivePosition(parsed.blockIdx, parsed.sentIdx, false);
+          }
+        }
+      });
+
+      // Apply saved preferences on boot
+      const initialPrefs = loadPrefs();
+      themeSelect.value = initialPrefs.theme;
+      document.documentElement.dataset.theme = initialPrefs.theme;
+      rateRange.value = String(initialPrefs.rate);
+      rateValue.textContent = `${Number(initialPrefs.rate).toFixed(1)}×`;
+      autoScrollToggle.checked = Boolean(initialPrefs.autoScroll);
+
+      if (state.pendingHash) {
+        showBanner(deeplinkBanner, `Load the EPUB to jump to anchor #${state.pendingHash}`);
+      }
+
+      setupPWA();
+    })();
+  </script>
+</body>
+
+</html>
