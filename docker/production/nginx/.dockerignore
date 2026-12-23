@@ -1,0 +1,3 @@
+# ./docker/production/nginx/.dockerignore
+*
+!wryco-ssl.conf.local

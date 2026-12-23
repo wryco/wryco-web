@@ -3,14 +3,15 @@ services:
   wryco_nginx_development:
     container_name: wryco_nginx_development
     build:
-      context: ./
-      dockerfile: docker/development/nginx/Dockerfile
+      context: ./docker/development/nginx
+      dockerfile: Dockerfile
     image: wryco_nginx_development
     ports:
       - 443:443
     volumes:
       - ./html:/usr/share/nginx/html
       - ./docker/development/nginx/logs:/var/log/nginx
+      - ./docker/development/nginx/wryco.conf.local:/etc/nginx/conf.d/wryco.conf:ro
     networks:
       - wryco_development
     restart: unless-stopped

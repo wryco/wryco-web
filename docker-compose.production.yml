@@ -3,16 +3,22 @@ services:
   wryco_nginx_production:
     container_name: wryco_nginx_production
     build:
-      context: ./
-      dockerfile: docker/production/nginx/Dockerfile
+      context: ./docker/production/nginx
+      dockerfile: Dockerfile
     image: wryco_nginx_production
     volumes:
       - ./html:/usr/share/nginx/html:ro
       - ./docker/production/nginx/logs:/var/log/nginx
+      - ./docker/production/nginx/wryco.conf.local:/etc/nginx/conf.d/wryco.conf:ro
     networks:
       - reproxy
       - wryco_production
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
 
 networks:
 
