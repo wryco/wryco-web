@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WryEPUB — Deterministic EPUB Audio Reader</title>
+  <title>WryEPUB - Free offline, in-browser EPUB TTS</title>
   <meta name="description"
-    content="Local, single-file EPUB reader with deterministic anchor-based Web Speech playback." />
+    content="Free offline, in-browser EPUB TTS reader with deterministic anchor-based Web Speech playback." />
   <meta name="theme-color" content="#1e3a5f" />
   <!-- Inline SVG App Icon -->
   <link rel="icon" type="image/svg+xml"
@@ -433,7 +433,7 @@
         </select>
 
         <label for="rate-range" style="font-size:0.85rem;display:flex;align-items:center;gap:0.3rem;">
-          Rate <strong id="rate-value">1.0×</strong>
+          Rate <strong id="rate-value">1.0x</strong>
           <input id="rate-range" type="range" min="0.5" max="2.5" step="0.1" value="1" aria-label="Playback rate" />
         </label>
 
@@ -1495,7 +1495,7 @@
       const rateValue = document.getElementById("rate-value");
       rateRange.addEventListener("input", () => {
         const r = Number(rateRange.value);
-        rateValue.textContent = `${r.toFixed(1)}×`;
+        rateValue.textContent = `${r.toFixed(1)}x`;
         savePrefs({ rate: r });
       });
 
@@ -1567,7 +1567,7 @@
       themeSelect.value = initialPrefs.theme;
       document.documentElement.dataset.theme = initialPrefs.theme;
       rateRange.value = String(initialPrefs.rate);
-      rateValue.textContent = `${Number(initialPrefs.rate).toFixed(1)}×`;
+      rateValue.textContent = `${Number(initialPrefs.rate).toFixed(1)}x`;
       autoScrollToggle.checked = Boolean(initialPrefs.autoScroll);
 
       if (state.pendingHash) {
